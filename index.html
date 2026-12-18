@@ -520,10 +520,6 @@
         const groupOrder = ["Breakfast", "Lunch", "Dinner", "Sides", "Other"];
         $("log-count").textContent = entries.length + (entries.length === 1 ? " item" : " items");
         $("log-subtitle").textContent = state.date === localDateString(new Date()) ? "Your meals, added as you go." : new Date(state.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
-        if (!entries.length) {
-          $("log-body").innerHTML = `<div class="log-empty"><span class="plate">◌</span>Your log is looking a little light.<br>Add something from the campus menu to get started.</div>`;
-          return;
-        }
         const groups = groupOrder.map(meal => [meal, entries.map((item, index) => ({ ...item, index })).filter(item => (item.meal || "Other") === meal)]).filter(([, group]) => group.length);
         const groupMarkup = groups.map(([meal, group]) => `
           <div class="meal-group">
@@ -534,7 +530,10 @@
             </div>`).join("")}
           </div>`).join("");
         const sum = totals(entries);
-        $("log-body").innerHTML = groupMarkup + `<div class="log-footer"><span>Total for the day</span><strong>${sum.calories.toLocaleString()} kcal</strong></div><div class="settings"><button class="text-button" id="settings-toggle" type="button">Edit daily goals</button></div><div class="settings-panel" id="settings-panel">
+        const logMarkup = entries.length
+          ? groupMarkup + `<div class="log-footer"><span>Total for the day</span><strong>${sum.calories.toLocaleString()} kcal</strong></div>`
+          : `<div class="log-empty"><span class="plate">◌</span>Your log is looking a little light.<br>Add something from the campus menu to get started.</div>`;
+        $("log-body").innerHTML = logMarkup + `<div class="settings"><button class="text-button" id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings-panel">Edit calorie &amp; macro targets</button></div><div class="settings-panel" id="settings-panel">
             <div class="settings-grid">
               <label>Calories (kcal)<input type="number" min="1" max="10000" id="goal-calories" value="${state.goals.calories}"></label>
               <label>Protein (g)<input type="number" min="1" max="1000" id="goal-protein" value="${state.goals.protein}"></label>
@@ -708,9 +707,12 @@
         const remove = event.target.closest("[data-remove]");
         if (remove) { removeItem(Number(remove.dataset.remove)); return; }
         if (event.target.closest("#settings-toggle")) {
-          $("settings-panel").classList.toggle("open");
+          const panel = $("settings-panel");
+          const isOpen = panel.classList.toggle("open");
+          $("settings-toggle").setAttribute("aria-expanded", String(isOpen));
         } else if (event.target.closest("#cancel-goals")) {
           $("settings-panel").classList.remove("open");
+          $("settings-toggle").setAttribute("aria-expanded", "false");
         } else if (event.target.closest("#save-goals")) {
           const values = {
             calories: Number($("goal-calories").value),
