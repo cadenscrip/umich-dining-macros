@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Serve Maize & Macros locally and read menu nutrition from U-M dining pages."""
+"""Serve MaizeCal locally and read menu nutrition from U-M dining pages."""
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime
@@ -167,7 +167,7 @@ def fetch_hall_menu(hall, menu_date):
     request = Request(
         url,
         headers={
-            "User-Agent": "MaizeMacrosLocal/1.0 (personal U-M dining tracker)",
+            "User-Agent": "MaizeCalLocal/1.0 (personal U-M dining tracker)",
             "Accept": "text/html,application/xhtml+xml",
             "Accept-Language": "en-US,en;q=0.9",
         },
@@ -273,6 +273,23 @@ class LocalAppHandler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        static_files = {
+            "/icon.svg": ("image/svg+xml", "icon.svg"),
+            "/manifest.json": ("application/manifest+json", "manifest.json"),
+        }
+        if parsed.path in static_files:
+            content_type, filename = static_files[parsed.path]
+            try:
+                body = (ROOT / filename).read_bytes()
+            except OSError as error:
+                self.send_json(500, {"error": "Could not read {}: {}".format(filename, error)})
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         self.send_json(404, {"error": "Not found"})
 
     def handle_menu(self, query):
@@ -299,12 +316,12 @@ class LocalAppHandler(BaseHTTPRequestHandler):
 def main():
     address = ("127.0.0.1", 8000)
     server = ThreadingHTTPServer(address, LocalAppHandler)
-    print("Maize & Macros is running at http://127.0.0.1:8000")
+    print("MaizeCal is running at http://127.0.0.1:8000")
     print("Keep this window open while you use the app. Press Ctrl+C to stop.")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\nStopping Maize & Macros.")
+        print("\nStopping MaizeCal.")
     finally:
         server.server_close()
 

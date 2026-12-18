@@ -170,7 +170,7 @@ async function fetchHall(hall, date) {
     headers: {
       "Accept": "text/html,application/xhtml+xml",
       "Accept-Language": "en-US,en;q=0.9",
-      "User-Agent": "MaizeMacros/1.0 (student dining tracker)"
+      "User-Agent": "MaizeCal/1.0 (student dining tracker)"
     },
     signal: AbortSignal.timeout(9000)
   });

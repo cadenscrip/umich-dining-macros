@@ -9,42 +9,43 @@
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icon.svg">
-  <title>Maize & Macros | U-M Dining Tracker</title>
+  <title>MaizeCal | U-M Dining Tracker</title>
   <style>
     :root {
       color-scheme: light;
-      --navy: #00274c;
-      --blue: #1c5b91;
-      --maize: #ffcb05;
-      --ink: #172b3d;
-      --muted: #718094;
-      --line: #e8edf2;
+      --navy: #082f49;
+      --blue: #2770a1;
+      --maize: #ffd447;
+      --ink: #1d3345;
+      --muted: #728196;
+      --line: #e9edf1;
       --paper: #fff;
-      --canvas: #f5f7fa;
+      --canvas: #f7f8fa;
       --green: #2c8a68;
       --red: #c85c54;
-      --shadow: 0 8px 26px rgba(0, 39, 76, .055);
+      --shadow: 0 10px 30px rgba(8, 47, 73, .06);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--canvas); }
     button, input, select { font: inherit; }
     button { cursor: pointer; }
-    .topbar { height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 5.2%; background: var(--navy); color: #fff; }
-    .brand { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 760; letter-spacing: -.3px; }
-    .brand-mark { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 10px; background: var(--maize); color: var(--navy); font-size: 18px; font-weight: 900; }
-    .brand small { display: block; margin-top: 2px; color: #b7c8d8; font-size: 10px; font-weight: 550; letter-spacing: .45px; text-transform: uppercase; }
+    .topbar { height: 76px; display: flex; align-items: center; justify-content: space-between; padding: 0 5.2%; background: var(--navy); color: #fff; border-bottom: 1px solid rgba(255, 212, 71, .16); }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 19px; font-weight: 820; letter-spacing: -.5px; }
+    .brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: var(--maize); box-shadow: 0 6px 16px rgba(0, 0, 0, .12); }
+    .brand-mark svg { width: 42px; height: 42px; }
+    .brand small { display: block; margin-top: 2px; color: #b8c8d4; font-size: 9px; font-weight: 650; letter-spacing: 1.25px; text-transform: uppercase; }
     .top-right { display: flex; gap: 9px; align-items: center; color: #d3deea; font-size: 12px; }
     .top-right .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--maize); }
-    main { max-width: 1260px; margin: 0 auto; padding: 34px 28px 55px; }
+    main { max-width: 1260px; margin: 0 auto; padding: 38px 28px 55px; }
     .page-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; margin-bottom: 24px; }
-    .eyebrow { margin: 0 0 7px; color: var(--blue); font-size: 11px; font-weight: 750; letter-spacing: 1.25px; text-transform: uppercase; }
+    .eyebrow { margin: 0 0 7px; color: var(--blue); font-size: 11px; font-weight: 800; letter-spacing: 1.25px; text-transform: uppercase; }
     h1 { margin: 0; color: var(--navy); font-size: clamp(26px, 3vw, 34px); letter-spacing: -1.1px; line-height: 1.15; }
     .subtitle { margin: 9px 0 0; color: var(--muted); font-size: 14px; }
     .date-wrap { display: flex; align-items: center; gap: 9px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--muted); font-size: 12px; font-weight: 650; box-shadow: var(--shadow); }
     .date-wrap input { width: 132px; border: 0; outline: 0; color: var(--navy); font-weight: 700; }
     .overview { display: grid; grid-template-columns: minmax(270px, 1.12fr) 2fr; gap: 17px; margin-bottom: 22px; }
-    .card { border: 1px solid var(--line); border-radius: 15px; background: var(--paper); box-shadow: var(--shadow); }
+    .card { border: 1px solid var(--line); border-radius: 16px; background: var(--paper); box-shadow: var(--shadow); }
     .calorie-card { display: flex; align-items: center; gap: 22px; min-height: 192px; padding: 23px 26px; }
     .ring { --progress: 0deg; position: relative; flex: 0 0 126px; width: 126px; height: 126px; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--maize) var(--progress), #edf1f5 0); }
     .ring:before { position: absolute; width: 103px; height: 103px; border-radius: 50%; background: #fff; content: ""; }
@@ -165,6 +166,8 @@
       html, body { width: 100%; overflow-x: clip; }
       .topbar { min-height: 64px; height: auto; padding: 12px 16px; }
       .brand { gap: 9px; font-size: 16px; }
+      .brand-mark, .brand-mark svg { width: 38px; height: 38px; }
+      .brand small { font-size: 8px; }
       .top-right { font-size: 10px; }
       main { width: 100%; padding: 22px 14px 36px; }
       .page-heading { align-items: stretch; flex-direction: column; gap: 15px; margin-bottom: 18px; }
@@ -260,8 +263,14 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true">M</div>
-      <div>Maize &amp; Macros<small>University of Michigan</small></div>
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 42 42" role="img">
+          <rect x="0" y="0" width="42" height="42" rx="12" fill="#ffd447"/>
+          <path d="M21 7.5c-7.1 0-10.8 5.4-10.8 12.2 0 8.4 5.4 13.8 10.8 14.8 5.4-1 10.8-6.4 10.8-14.8C31.8 12.9 28.1 7.5 21 7.5Z" fill="#082f49"/>
+          <path d="M21 10.5v21M14.2 15.1c2.2 1.2 4.5 3.2 6.8 6.1M27.8 15.1c-2.2 1.2-4.5 3.2-6.8 6.1M13.5 21.1c2.2 1.1 4.7 3 7.5 6M28.5 21.1c-2.2 1.1-4.7 3-7.5 6" fill="none" stroke="#ffd447" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>MaizeCal<small>University of Michigan</small></div>
     </div>
     <div class="top-right"><span class="dot"></span><span>Your daily dining companion</span></div>
   </header>
@@ -378,8 +387,8 @@
         menu: sampleMenu.map(item => ({ ...item, source: "sample" })),
         selectedHall: diningHalls[0],
         hallData: {},
-        logs: loadJson("maizeMacros.logs", {}),
-        goals: { ...defaultGoals, ...loadJson("maizeMacros.goals", {}) },
+        logs: loadJson("maizeCal.logs", loadJson("maizeMacros.logs", {})),
+        goals: { ...defaultGoals, ...loadJson("maizeCal.goals", loadJson("maizeMacros.goals", {})) },
         date: localDateString(new Date())
       };
       const $ = id => document.getElementById(id);
@@ -401,8 +410,8 @@
       }
       function persist() {
         try {
-          localStorage.setItem("maizeMacros.logs", JSON.stringify(state.logs));
-          localStorage.setItem("maizeMacros.goals", JSON.stringify(state.goals));
+          localStorage.setItem("maizeCal.logs", JSON.stringify(state.logs));
+          localStorage.setItem("maizeCal.goals", JSON.stringify(state.goals));
         } catch (error) {
           showToast("Couldn't save changes in this browser.");
           console.error("Could not save tracker data:", error);
