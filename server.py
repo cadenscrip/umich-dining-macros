@@ -275,6 +275,9 @@ class LocalAppHandler(BaseHTTPRequestHandler):
             return
         static_files = {
             "/icon.svg": ("image/svg+xml", "icon.svg"),
+            "/icon-180.png": ("image/png", "icon-180.png"),
+            "/icon-192.png": ("image/png", "icon-192.png"),
+            "/icon-512.png": ("image/png", "icon-512.png"),
             "/manifest.json": ("application/manifest+json", "manifest.json"),
         }
         if parsed.path in static_files:
