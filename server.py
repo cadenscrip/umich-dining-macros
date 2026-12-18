@@ -279,6 +279,7 @@ class LocalAppHandler(BaseHTTPRequestHandler):
             "/icon-192.png": ("image/png", "icon-192.png"),
             "/icon-512.png": ("image/png", "icon-512.png"),
             "/manifest.json": ("application/manifest+json", "manifest.json"),
+            "/sw.js": ("application/javascript; charset=utf-8", "sw.js"),
         }
         if parsed.path in static_files:
             content_type, filename = static_files[parsed.path]
@@ -290,6 +291,8 @@ class LocalAppHandler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
+            if filename == "sw.js":
+                self.send_header("Cache-Control", "no-cache")
             self.end_headers()
             self.wfile.write(body)
             return
