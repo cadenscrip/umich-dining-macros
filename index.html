@@ -1634,7 +1634,7 @@
       render();
       loadLiveMenu(false);
       window.setInterval(renderMenu, 60000);
-      if ("serviceWorker" in navigator && window.isSecureContext) {
+      if ("serviceWorker" in navigator && window.isSecureContext && location.protocol !== "file:") {
         navigator.serviceWorker.register("/sw.js").catch(error => {
           console.error("Service worker registration failed:", error);
         });
