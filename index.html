@@ -96,7 +96,7 @@
     .food-lookup-status.show { display: block; }
     .food-lookup-status.error { background: #fff0ef; color: #944941; }
     .food-search-results { display: grid; gap: 6px; max-height: 260px; overflow-y: auto; margin-top: 10px; }
-    .food-search-results[hidden], .new-entry-scanner[hidden] { display: none; }
+    .food-search-results[hidden] { display: none; }
     .food-result { display: grid; gap: 3px; width: 100%; padding: 9px 10px; border: 1px solid #dce7f1; border-radius: 7px; background: #fff; color: var(--ink); text-align: left; }
     .food-result:hover { border-color: var(--blue); background: #f8fbff; }
     .food-result strong { font-size: 11px; }
@@ -105,9 +105,27 @@
     .food-result-heading strong { min-width: 0; }
     .food-source-badge { flex: 0 0 auto; padding: 3px 7px; border-radius: 999px; background: #e8f3fb; color: #245c81; font-size: 9px; font-weight: 800; letter-spacing: .2px; }
     .food-source-badge.brand { background: #fff3c4; color: #765900; }
-    #barcode-reader { width: 100%; max-width: 420px; overflow: hidden; border-radius: 9px; background: #102b40; }
-    #barcode-reader video { width: 100%; }
-    .stop-scanner { margin-top: 8px; }
+    .barcode-scanner-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; padding: max(12px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); overflow-y: auto; background: rgba(3, 15, 27, .96); color: #fff; }
+    .barcode-scanner-overlay[hidden] { display: none; }
+    .scanner-topbar { display: flex; align-items: center; justify-content: space-between; width: min(100%, 520px); min-height: 52px; }
+    .scanner-topbar h2 { margin: 0; font-size: 18px; font-weight: 760; }
+    .scanner-close { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid rgba(255,255,255,.2); border-radius: 12px; background: rgba(255,255,255,.1); color: #fff; font-size: 25px; line-height: 1; }
+    .scanner-main { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; width: 100%; padding: 18px 0 24px; }
+    .scanner-camera-window { position: relative; width: min(88vw, 340px); height: 240px; overflow: hidden; border: 1px solid rgba(255,255,255,.24); border-radius: 16px; background: #071b2b; box-shadow: 0 18px 50px rgba(0,0,0,.32); }
+    #barcode-reader { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; background: #071b2b; }
+    #barcode-reader video { width: 100% !important; height: 100% !important; object-fit: cover; }
+    #barcode-reader__scan_region { width: 100% !important; height: 100% !important; min-height: 0; }
+    .scanner-guide { position: absolute; z-index: 3; top: 50%; left: 50%; width: min(250px, calc(100% - 32px)); height: 150px; transform: translate(-50%, -50%); border: 2px solid rgba(255,203,5,.9); border-radius: 10px; box-shadow: 0 0 0 999px rgba(3,15,27,.12); pointer-events: none; }
+    .scanner-feedback { position: absolute; z-index: 4; inset: 0; display: grid; place-items: center; padding: 22px; background: rgba(7,27,43,.9); color: #fff; font-size: 14px; line-height: 1.5; text-align: center; overflow-wrap: anywhere; }
+    .scanner-feedback[hidden] { display: none; }
+    .scanner-feedback.error { background: rgba(48,20,22,.94); color: #ffe3df; }
+    .scanner-instruction { margin: 15px 0 18px; color: #d3deea; font-size: 13px; text-align: center; }
+    .scanner-manual-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; width: min(88vw, 340px); }
+    .scanner-manual-form .field { min-height: 46px; font-size: 14px; }
+    .scanner-manual-form .primary-button { min-width: 84px; padding: 10px 12px; font-size: 12px; }
+    .scanner-manual-note { width: min(88vw, 340px); margin: 8px 0 0; color: #b7c5d3; font-size: 11px; line-height: 1.4; }
+    html.scanner-open { overflow: hidden; }
+    body.scanner-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; }
     .custom-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
     .custom-fields label { min-width: 0; color: var(--muted); font-size: 9px; font-weight: 700; }
     .serving-help { display: block; margin-top: 4px; font-size: 8px; font-weight: 550; }
@@ -187,10 +205,7 @@
     .new-entry-option strong { font-size: 17px; }
     .new-entry-option small { margin-top: 7px; color: var(--muted); font-size: 12px; line-height: 1.5; }
     .new-entry-note { margin: 15px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; text-align: center; }
-    .new-entry-scanner { margin-top: 16px; padding: 16px; border: 1px solid #d7e6f4; border-radius: 12px; background: #fff; }
-    .new-entry-scanner[hidden], .selected-food[hidden] { display: none; }
-    .new-entry-scanner-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; color: var(--navy); font-size: 13px; font-weight: 750; }
-    .new-entry-scanner .stop-scanner { margin-top: 0; }
+    .selected-food[hidden] { display: none; }
     .selected-food { margin-top: 16px; overflow: hidden; }
     .selected-food-body { padding: 18px; }
     .selected-food-name { margin: 0; color: var(--navy); font-size: 19px; }
@@ -468,10 +483,6 @@
           </button>
         </div>
         <p class="new-entry-note">Search data from <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noopener noreferrer">USDA FoodData Central</a>; barcode lookups from <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener noreferrer">Open Food Facts</a>.</p>
-        <section class="new-entry-scanner" id="barcode-scanner" role="region" aria-label="Barcode scanner" hidden>
-          <div class="new-entry-scanner-head"><span>Scan a food barcode</span><button class="secondary-button stop-scanner" id="stop-barcode" type="button" disabled>Close camera</button></div>
-          <div id="barcode-reader"></div>
-        </section>
         <div class="food-lookup-status" id="food-lookup-status" role="status" aria-live="polite"></div>
         <article class="card selected-food" id="selected-food" hidden>
           <div class="selected-food-body">
@@ -526,6 +537,25 @@
       <h2 class="food-search-hint" id="food-search-title">Search USDA FoodData Central</h2>
       <div class="food-lookup-status" id="food-search-status" role="status" aria-live="polite"></div>
       <div class="food-search-results" id="food-search-results" aria-label="Food search suggestions and results" hidden></div>
+    </div>
+  </section>
+  <section class="barcode-scanner-overlay" id="barcode-scanner" role="dialog" aria-modal="true" aria-labelledby="scanner-title" hidden>
+    <header class="scanner-topbar">
+      <h2 id="scanner-title">Scan Barcode</h2>
+      <button class="scanner-close" id="stop-barcode" type="button" aria-label="Close barcode scanner">×</button>
+    </header>
+    <div class="scanner-main">
+      <div class="scanner-camera-window">
+        <div id="barcode-reader"></div>
+        <div class="scanner-guide" aria-hidden="true"></div>
+        <div class="scanner-feedback" id="scanner-feedback" role="alert" aria-live="assertive">Starting camera...</div>
+      </div>
+      <p class="scanner-instruction">Point camera at a food barcode</p>
+      <form class="scanner-manual-form" id="manual-barcode-form">
+        <input class="field" id="manual-barcode" type="text" maxlength="120" autocomplete="off" placeholder="Enter barcode or QR text" aria-label="Enter barcode or QR code manually">
+        <button class="primary-button" id="submit-manual-barcode" type="submit">Look up</button>
+      </form>
+      <p class="scanner-manual-note">Camera unavailable? Enter the barcode or QR text above.</p>
     </div>
   </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -614,8 +644,13 @@
       let qrLibraryPromise = null;
       let barcodeScanner = null;
       let scannerStarting = false;
+      let scannerStartPromise = null;
+      let scannerVideoObserver = null;
       let scannerRequest = 0;
       let barcodeHandled = false;
+      let scannerHistoryEntry = false;
+      let scannerScrollLocked = false;
+      let scannerScrollY = 0;
       const nutritionFieldNames = ["calories", "protein", "carbs", "fat"];
 
       function setFoodLookupStatus(message, isError, targetId) {
@@ -625,6 +660,88 @@
       }
       function setFoodSearchStatus(message, isError) {
         setFoodLookupStatus(message, isError, "food-search-status");
+      }
+      function setScannerFeedback(message, isError) {
+        const feedback = $("scanner-feedback");
+        feedback.textContent = message;
+        feedback.hidden = !message;
+        feedback.classList.toggle("error", Boolean(isError));
+      }
+      function lockScannerBackground() {
+        if (scannerScrollLocked) return;
+        scannerScrollY = window.scrollY;
+        document.documentElement.classList.add("scanner-open");
+        document.body.classList.add("scanner-open");
+        document.body.style.top = `-${scannerScrollY}px`;
+        scannerScrollLocked = true;
+      }
+      function closeScannerOverlay(fromPopState) {
+        const overlay = $("barcode-scanner");
+        if (!overlay.hidden) overlay.hidden = true;
+        if (scannerHistoryEntry) {
+          scannerHistoryEntry = false;
+          if (!fromPopState) history.back();
+        }
+        if (scannerScrollLocked) {
+          document.documentElement.classList.remove("scanner-open");
+          document.body.classList.remove("scanner-open");
+          document.body.style.top = "";
+          window.scrollTo(0, scannerScrollY);
+          scannerScrollLocked = false;
+        }
+      }
+      function waitForScannerLayout() {
+        return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      }
+      function prepareScannerVideo() {
+        $("barcode-reader").querySelectorAll("video").forEach(video => {
+          video.setAttribute("playsinline", "");
+          video.setAttribute("webkit-playsinline", "");
+          video.setAttribute("muted", "");
+          video.setAttribute("autoplay", "");
+          video.playsInline = true;
+          video.muted = true;
+          video.autoplay = true;
+        });
+      }
+      function observeScannerVideo() {
+        if (scannerVideoObserver) scannerVideoObserver.disconnect();
+        scannerVideoObserver = new MutationObserver(prepareScannerVideo);
+        scannerVideoObserver.observe($("barcode-reader"), { childList: true, subtree: true });
+        prepareScannerVideo();
+      }
+      function scannerHasNotStarted(scanner) {
+        if (typeof scanner.getState !== "function") return false;
+        try {
+          const states = window.Html5QrcodeScannerState;
+          return scanner.getState() === (states ? states.NOT_STARTED : 1);
+        } catch (error) {
+          console.error("Could not determine barcode scanner state:", error);
+          return false;
+        }
+      }
+      async function stopAndClearScanner(scanner) {
+        if (!scannerHasNotStarted(scanner)) {
+          try {
+            await scanner.stop();
+          } catch (error) {
+            setScannerFeedback("Could not stop the camera. Keep this screen open and try Close again. " + getErrorMessage(error), true);
+            console.error("Barcode scanner failed to stop:", error);
+            return false;
+          }
+        }
+        try {
+          scanner.clear();
+        } catch (error) {
+          console.error("Barcode scanner stopped but could not clear its preview:", error);
+        }
+        if (scannerVideoObserver) {
+          scannerVideoObserver.disconnect();
+          scannerVideoObserver = null;
+        }
+        if (barcodeScanner === scanner) barcodeScanner = null;
+        $("barcode-reader").replaceChildren();
+        return true;
       }
       function getErrorMessage(error) {
         return error instanceof Error ? error.message : String(error);
@@ -920,102 +1037,123 @@
       }
       async function handleBarcodeDetected(decodedText) {
         const stopped = await stopBarcodeScanner();
-        await lookupBarcode(decodedText);
-        if (!stopped) {
-          setFoodLookupStatus("The camera may still be active. " + $("food-lookup-status").textContent, true);
-        }
+        if (stopped) await lookupBarcode(decodedText);
       }
       async function startBarcodeScanner() {
         if (scannerStarting || barcodeScanner) return;
         const requestId = ++scannerRequest;
         scannerStarting = true;
         barcodeHandled = false;
-        $("barcode-scanner").hidden = false;
-        $("stop-barcode").disabled = true;
-        setFoodLookupStatus("Loading barcode scanner...");
+        const overlay = $("barcode-scanner");
+        overlay.hidden = false;
+        lockScannerBackground();
+        history.pushState({ barcodeScannerOpen: true }, "", location.href);
+        scannerHistoryEntry = true;
+        $("new-entry-scan").disabled = true;
+        $("barcode-reader").replaceChildren();
+        $("manual-barcode").value = "";
+        setScannerFeedback("Loading barcode scanner...");
         let scanner = null;
+        const startPromise = (async () => {
+          try {
+            await waitForScannerLayout();
+            const Html5Qrcode = await loadHtml5Qrcode();
+            if (requestId !== scannerRequest) return;
+            const formats = window.Html5QrcodeSupportedFormats;
+            if (!formats) throw new Error("The scanner does not expose supported barcode formats.");
+            const formatsToSupport = [
+              formats.QR_CODE, formats.EAN_13, formats.EAN_8, formats.UPC_A, formats.UPC_E
+            ].filter(format => format !== undefined);
+            if (!formatsToSupport.length) throw new Error("UPC, EAN, and QR scanning are unavailable.");
+            scanner = new Html5Qrcode("barcode-reader", { formatsToSupport, verbose: false });
+            barcodeScanner = scanner;
+            setScannerFeedback("Starting your rear camera. Allow camera access when prompted...");
+            await waitForScannerLayout();
+            observeScannerVideo();
+            await scanner.start(
+              { facingMode: "environment" },
+              { fps: 10, qrbox: { width: 250, height: 150 } },
+              decodedText => {
+                if (barcodeHandled) return;
+                barcodeHandled = true;
+                void handleBarcodeDetected(decodedText);
+              }
+            );
+            prepareScannerVideo();
+            if (requestId !== scannerRequest) {
+              await stopAndClearScanner(scanner);
+              return;
+            }
+            scannerStarting = false;
+            if (scannerVideoObserver) {
+              scannerVideoObserver.disconnect();
+              scannerVideoObserver = null;
+            }
+            setScannerFeedback("");
+          } catch (error) {
+            let cleanupSucceeded = true;
+            if (scanner && barcodeScanner === scanner) {
+              cleanupSucceeded = await stopAndClearScanner(scanner);
+            }
+            if (!cleanupSucceeded) {
+              setScannerFeedback("The camera could not start and may still be active. Try Close again. " + getErrorMessage(error), true);
+            } else if (requestId === scannerRequest) {
+              setScannerFeedback("Could not start the camera. Allow camera access and use HTTPS or localhost. " + getErrorMessage(error), true);
+            }
+            console.error("Barcode scanner failed to start:", error);
+          }
+        })();
+        scannerStartPromise = startPromise;
         try {
-          const Html5Qrcode = await loadHtml5Qrcode();
-          if (requestId !== scannerRequest) {
+          await startPromise;
+        } finally {
+          if (scannerStartPromise === startPromise) scannerStartPromise = null;
+          if (requestId === scannerRequest) {
             scannerStarting = false;
-            return;
+            $("new-entry-scan").disabled = false;
           }
-          const formats = window.Html5QrcodeSupportedFormats;
-          if (!formats) throw new Error("The scanner does not expose supported barcode formats.");
-          const formatsToSupport = [
-            formats.QR_CODE, formats.EAN_13, formats.EAN_8, formats.UPC_A, formats.UPC_E
-          ].filter(format => format !== undefined);
-          if (!formatsToSupport.length) throw new Error("UPC, EAN, and QR scanning are unavailable.");
-          scanner = new Html5Qrcode("barcode-reader", { formatsToSupport, verbose: false });
-          barcodeScanner = scanner;
-          setFoodLookupStatus("Starting your rear camera. Allow camera access when prompted...");
-          await scanner.start(
-            { facingMode: "environment" },
-            { fps: 10, qrbox: { width: 240, height: 240 } },
-            decodedText => {
-              if (barcodeHandled) return;
-              barcodeHandled = true;
-              handleBarcodeDetected(decodedText);
-            }
-          );
-          if (requestId !== scannerRequest) {
-            try {
-              await scanner.stop();
-              scanner.clear();
-            } catch (error) {
-              setFoodLookupStatus("Could not close the camera: " + getErrorMessage(error), true);
-              console.error("Could not close a cancelled barcode scan:", error);
-            }
-            if (barcodeScanner === scanner) barcodeScanner = null;
-            $("barcode-reader").replaceChildren();
-            scannerStarting = false;
-            return;
-          }
-          scannerStarting = false;
-          $("stop-barcode").disabled = false;
-          setFoodLookupStatus("Point your camera at a UPC, EAN, or QR code.");
-        } catch (error) {
-          if (requestId !== scannerRequest) {
-            if (barcodeScanner === scanner) barcodeScanner = null;
-            $("barcode-reader").replaceChildren();
-            scannerStarting = false;
-            return;
-          }
-          scannerStarting = false;
-          barcodeScanner = null;
-          $("barcode-scanner").hidden = true;
-          $("barcode-reader").replaceChildren();
-          setFoodLookupStatus("Could not start the camera. Allow camera access and use HTTPS or localhost. " + getErrorMessage(error), true);
-          console.error("Barcode scanner failed to start:", error);
         }
       }
-      async function stopBarcodeScanner() {
+      async function stopBarcodeScanner(fromPopState) {
         const scanner = barcodeScanner;
         if (scannerStarting) {
           scannerRequest++;
-          $("stop-barcode").disabled = true;
-          $("barcode-scanner").hidden = true;
+          if (!scanner) {
+            scannerStarting = false;
+            $("new-entry-scan").disabled = false;
+            $("barcode-reader").replaceChildren();
+            closeScannerOverlay(fromPopState);
+            return true;
+          }
+          setScannerFeedback("Stopping camera...");
+          const pendingStart = scannerStartPromise;
+          if (pendingStart) await pendingStart;
+          scannerStarting = false;
+          if (barcodeScanner && !await stopAndClearScanner(barcodeScanner)) return false;
+          $("new-entry-scan").disabled = false;
+          closeScannerOverlay(fromPopState);
           return true;
         }
         if (!scanner) {
-          $("barcode-scanner").hidden = true;
+          closeScannerOverlay(fromPopState);
           $("barcode-reader").replaceChildren();
           return true;
         }
-        $("stop-barcode").disabled = true;
-        try {
-          await scanner.stop();
-          scanner.clear();
-          if (barcodeScanner === scanner) barcodeScanner = null;
-          $("barcode-reader").replaceChildren();
-          $("barcode-scanner").hidden = true;
-          return true;
-        } catch (error) {
-          $("stop-barcode").disabled = false;
-          setFoodLookupStatus("Could not close the camera: " + getErrorMessage(error), true);
-          console.error("Barcode scanner failed to stop:", error);
-          return false;
+        setScannerFeedback("Stopping camera...");
+        if (!await stopAndClearScanner(scanner)) return false;
+        closeScannerOverlay(fromPopState);
+        return true;
+      }
+      async function submitManualBarcode(event) {
+        event.preventDefault();
+        const barcode = $("manual-barcode").value.trim();
+        if (!barcode) {
+          setScannerFeedback("Enter a barcode or QR code to look it up.", true);
+          $("manual-barcode").focus();
+          return;
         }
+        if (!await stopBarcodeScanner()) return;
+        await lookupBarcode(barcode);
       }
       function currentEntries() {
         return Array.isArray(state.logs[state.date]) ? state.logs[state.date] : [];
@@ -1436,7 +1574,15 @@
         else trackNutritionEdit(event);
       });
       $("new-entry-scan").addEventListener("click", startBarcodeScanner);
-      $("stop-barcode").addEventListener("click", stopBarcodeScanner);
+      $("stop-barcode").addEventListener("click", () => void stopBarcodeScanner());
+      $("manual-barcode-form").addEventListener("submit", submitManualBarcode);
+      window.addEventListener("popstate", () => {
+        if (!$("barcode-scanner").hidden) void stopBarcodeScanner(true);
+        else scannerHistoryEntry = false;
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !$("barcode-scanner").hidden) void stopBarcodeScanner();
+      });
       $("open-food-search").addEventListener("click", openFoodSearch);
       $("close-food-search").addEventListener("click", closeFoodSearch);
       $("food-search-button").addEventListener("click", () => {
