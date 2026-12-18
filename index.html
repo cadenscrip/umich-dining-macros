@@ -14,41 +14,46 @@
     :root {
       color-scheme: light;
       --navy: #082f49;
-      --blue: #2770a1;
-      --maize: #ffd447;
+      --blue: #2879bd;
+      --maize: #ffcb05;
       --ink: #1d3345;
       --muted: #728196;
-      --line: #e9edf1;
+      --line: #e3e9ef;
       --paper: #fff;
-      --canvas: #f7f8fa;
-      --green: #2c8a68;
+      --canvas: #f1f4f8;
+      --green: #27866d;
       --red: #c85c54;
-      --shadow: 0 10px 30px rgba(8, 47, 73, .06);
+      --shadow: 0 12px 28px rgba(8, 47, 73, .08);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--canvas); }
     button, input, select { font: inherit; }
     button { cursor: pointer; }
-    .topbar { height: 76px; display: flex; align-items: center; justify-content: space-between; padding: 0 5.2%; background: var(--navy); color: #fff; border-bottom: 1px solid rgba(255, 212, 71, .16); }
+    .topbar { height: 76px; display: flex; align-items: center; justify-content: space-between; padding: 0 5.2%; background: linear-gradient(110deg, #082f49, #104e78); color: #fff; border-bottom: 3px solid var(--maize); }
     .brand { display: flex; align-items: center; gap: 11px; font-size: 19px; font-weight: 820; letter-spacing: -.5px; }
     .brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: var(--maize); box-shadow: 0 6px 16px rgba(0, 0, 0, .12); }
     .brand-mark svg { width: 42px; height: 42px; }
     .brand small { display: block; margin-top: 2px; color: #b8c8d4; font-size: 9px; font-weight: 650; letter-spacing: 1.25px; text-transform: uppercase; }
     .top-right { display: flex; gap: 9px; align-items: center; color: #d3deea; font-size: 12px; }
     .top-right .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--maize); }
-    main { max-width: 1260px; margin: 0 auto; padding: 38px 28px 55px; }
-    .page-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; margin-bottom: 24px; }
-    .eyebrow { margin: 0 0 7px; color: var(--blue); font-size: 11px; font-weight: 800; letter-spacing: 1.25px; text-transform: uppercase; }
-    h1 { margin: 0; color: var(--navy); font-size: clamp(26px, 3vw, 34px); letter-spacing: -1.1px; line-height: 1.15; }
-    .subtitle { margin: 9px 0 0; color: var(--muted); font-size: 14px; }
-    .date-wrap { display: flex; align-items: center; gap: 9px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--muted); font-size: 12px; font-weight: 650; box-shadow: var(--shadow); }
-    .date-wrap input { width: 132px; border: 0; outline: 0; color: var(--navy); font-weight: 700; }
+    main { max-width: 1260px; margin: 0 auto; padding: 20px 28px 55px; }
+    .page-heading { display: flex; justify-content: center; margin-bottom: 18px; }
+    .date-navigation { display: flex; align-items: center; gap: 7px; padding: 5px; border: 1px solid #d5e0eb; border-radius: 14px; background: #fff; box-shadow: var(--shadow); }
+    .date-nav-button, .calendar-button { width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 10px; background: #edf4fa; color: var(--navy); }
+    .date-nav-button:hover { background: #dceaf6; }
+    .date-nav-button svg, .calendar-button svg { width: 20px; height: 20px; }
+    .date-current { min-width: 154px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 12px; border: 0; border-radius: 10px; background: var(--maize); color: var(--navy); }
+    .date-current span { font-size: 14px; font-weight: 800; }
+    .date-current small { color: #5c4d12; font-size: 10px; font-weight: 650; }
+    .calendar-button { background: var(--navy); color: #fff; }
+    .calendar-button:hover { background: #164873; }
+    .date-picker-input { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     .overview { display: grid; grid-template-columns: minmax(270px, 1.12fr) 2fr; gap: 17px; margin-bottom: 22px; }
     .card { border: 1px solid var(--line); border-radius: 16px; background: var(--paper); box-shadow: var(--shadow); }
-    .calorie-card { display: flex; align-items: center; gap: 22px; min-height: 192px; padding: 23px 26px; }
-    .ring { --progress: 0deg; position: relative; flex: 0 0 126px; width: 126px; height: 126px; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--maize) var(--progress), #edf1f5 0); }
-    .ring:before { position: absolute; width: 103px; height: 103px; border-radius: 50%; background: #fff; content: ""; }
+    .calorie-card { display: flex; align-items: center; gap: 22px; min-height: 192px; padding: 23px 26px; border-color: #efdfa4; background: linear-gradient(125deg, #fff8d8, #fff 72%); }
+    .ring { --progress: 0deg; position: relative; flex: 0 0 126px; width: 126px; height: 126px; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--maize) var(--progress), #f2e9c4 0); }
+    .ring:before { position: absolute; width: 103px; height: 103px; border-radius: 50%; background: #fffdf6; content: ""; }
     .ring-content { z-index: 1; text-align: center; }
     .ring-content strong { display: block; color: var(--navy); font-size: 24px; letter-spacing: -.8px; }
     .ring-content span { color: var(--muted); font-size: 10px; font-weight: 650; }
@@ -56,22 +61,25 @@
     .calorie-copy h2 { margin: 7px 0 4px; color: var(--navy); font-size: 25px; letter-spacing: -.7px; }
     .calorie-copy p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
     .calorie-copy .remaining { margin-top: 10px; color: var(--blue); font-weight: 700; }
-    .macro-card { display: grid; grid-template-columns: repeat(3, 1fr); align-content: center; gap: 22px; padding: 24px 25px; }
+    .macro-card { display: grid; grid-template-columns: repeat(3, 1fr); align-content: center; gap: 22px; padding: 24px 25px; border-color: #d7e6f4; background: linear-gradient(125deg, #edf6ff, #fff 75%); }
     .macro { min-width: 0; }
     .macro-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 13px; }
     .macro-name { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 12px; font-weight: 720; }
-    .macro-icon { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 8px; color: var(--blue); background: #eef5fb; font-size: 12px; font-weight: 800; }
+    .macro-icon { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 8px; color: #fff; background: var(--blue); font-size: 12px; font-weight: 800; }
     .macro-percent { color: var(--muted); font-size: 10px; font-weight: 650; }
     .macro-values { display: flex; align-items: baseline; gap: 4px; margin-bottom: 10px; }
     .macro-values strong { color: var(--navy); font-size: 22px; letter-spacing: -.6px; }
     .macro-values span { color: var(--muted); font-size: 11px; }
     .bar { height: 7px; overflow: hidden; border-radius: 9px; background: #edf1f5; }
     .bar > i { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--blue); transition: width .25s ease; }
-    .macro:nth-child(2) .bar > i { background: #e5a839; }
-    .macro:nth-child(3) .bar > i { background: var(--green); }
+    .macro:nth-child(2) .macro-icon { background: #e7a900; color: #302600; }
+    .macro:nth-child(2) .bar > i { background: #e7a900; }
+    .macro:nth-child(3) .macro-icon { background: #d66c58; }
+    .macro:nth-child(3) .bar > i { background: #d66c58; }
     .content-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(310px, .85fr); gap: 18px; align-items: start; }
     .section-card { overflow: hidden; }
-    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 20px 21px 17px; border-bottom: 1px solid var(--line); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 20px 21px 17px; border-bottom: 1px solid var(--line); background: linear-gradient(105deg, #f3f8fd, #fff 78%); }
+    .log-card .section-head { background: linear-gradient(105deg, #fff7d6, #fff 78%); }
     .section-title { margin: 0; color: var(--navy); font-size: 16px; letter-spacing: -.3px; }
     .section-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
     .sync-button, .primary-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 0; border-radius: 8px; background: var(--navy); color: #fff; font-size: 11px; font-weight: 720; transition: background .15s, transform .15s; }
@@ -84,10 +92,34 @@
     .custom-form { margin: 0 20px 14px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: #fafbfd; }
     .custom-form[hidden] { display: none; }
     .custom-form-title { margin-bottom: 10px; color: var(--navy); font-size: 11px; font-weight: 750; }
+    .food-lookup { margin-bottom: 13px; padding: 12px; border: 1px solid #d7e6f4; border-radius: 9px; background: #f4f9ff; }
+    .food-lookup-actions { display: grid; grid-template-columns: minmax(150px, .7fr) minmax(0, 1.3fr); gap: 12px; align-items: end; }
+    .scan-button { min-height: 40px; padding: 9px 12px; border: 0; border-radius: 8px; background: var(--maize); color: var(--navy); font-size: 11px; font-weight: 750; }
+    .scan-button:hover { background: #f0bb00; }
+    .food-search label { display: block; color: var(--muted); font-size: 10px; font-weight: 700; }
+    .food-search-row { display: flex; gap: 7px; margin-top: 5px; }
+    .food-search-row .field { flex: 1; min-width: 0; }
+    .food-search-row .primary-button { flex: 0 0 auto; }
+    .food-lookup-status { display: none; margin-top: 10px; padding: 9px 10px; border-radius: 7px; background: #eaf3fb; color: #315a78; font-size: 10px; line-height: 1.45; overflow-wrap: anywhere; }
+    .food-lookup-status.show { display: block; }
+    .food-lookup-status.error { background: #fff0ef; color: #944941; }
+    .food-search-results { display: grid; gap: 6px; max-height: 260px; overflow-y: auto; margin-top: 10px; }
+    .food-search-results[hidden], .barcode-scanner[hidden] { display: none; }
+    .food-result { display: grid; gap: 3px; width: 100%; padding: 9px 10px; border: 1px solid #dce7f1; border-radius: 7px; background: #fff; color: var(--ink); text-align: left; }
+    .food-result:hover { border-color: var(--blue); background: #f8fbff; }
+    .food-result strong { font-size: 11px; }
+    .food-result small { color: var(--muted); font-size: 9px; }
+    .food-source { margin-top: 9px; color: var(--muted); font-size: 9px; line-height: 1.4; }
+    .food-source a { color: var(--blue); font-weight: 700; }
+    .barcode-scanner { margin-top: 10px; }
+    #barcode-reader { width: 100%; max-width: 420px; overflow: hidden; border-radius: 9px; background: #102b40; }
+    #barcode-reader video { width: 100%; }
+    .stop-scanner { margin-top: 8px; }
     .custom-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
     .custom-fields label { min-width: 0; color: var(--muted); font-size: 9px; font-weight: 700; }
+    .serving-help { display: block; margin-top: 4px; font-size: 8px; font-weight: 550; }
     .custom-fields .field { display: block; margin-top: 5px; font-size: 10px; }
-    .custom-fields .custom-name { grid-column: span 2; }
+    .custom-fields .custom-name, .custom-fields .custom-serving { grid-column: span 2; }
     .custom-form-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 11px; }
     .controls { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(145px, 1.1fr); gap: 9px; padding: 14px 20px 11px; }
     .field { width: 100%; min-width: 0; padding: 10px 11px; border: 1px solid var(--line); border-radius: 8px; outline: none; background: #fff; color: var(--ink); font-size: 11px; }
@@ -108,7 +140,7 @@
     .item-macros b { color: #40576b; font-weight: 700; }
     .tag { padding: 3px 6px; border-radius: 5px; background: #f0f3f6; color: #718094; font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; }
     .tag.live { background: #e9f6ef; color: #26734f; }
-    .add-button { width: 31px; height: 31px; border: 1px solid #dfe6ed; border-radius: 8px; background: #fff; color: var(--navy); font-size: 20px; line-height: 1; }
+    .add-button { width: 34px; height: 34px; border: 1px solid #c9ddf0; border-radius: 10px; background: #edf6ff; color: var(--blue); font-size: 21px; font-weight: 650; line-height: 1; }
     .add-button:hover { border-color: var(--navy); background: var(--navy); color: #fff; }
     .empty-search { padding: 30px 12px; color: var(--muted); text-align: center; font-size: 12px; }
     .log-body { padding: 0 20px 18px; }
@@ -128,33 +160,39 @@
     .log-footer strong { color: var(--navy); }
     .settings { display: flex; justify-content: flex-end; margin-top: 13px; }
     .text-button { padding: 5px 0; border: 0; background: none; color: var(--blue); font-size: 10px; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
-    .settings-panel { display: none; margin: 13px 0 0; padding: 13px; border: 1px solid var(--line); border-radius: 9px; background: #fafbfd; }
+    .settings-panel { display: none; margin: 13px 0 0; padding: 13px; border: 1px solid #d7e6f4; border-radius: 9px; background: #f4f9ff; }
     .settings-panel.open { display: block; }
     .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
     .settings-grid label { color: var(--muted); font-size: 9px; font-weight: 700; }
     .settings-grid input { display: block; width: 100%; margin-top: 5px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 11px; }
+    .goal-calorie-help { margin: 10px 0 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
+    .goal-match { margin: 11px 0 0; padding: 9px 10px; border-radius: 7px; background: #fff0ef; color: #944941; font-size: 10px; line-height: 1.45; }
+    .goal-match.is-match { background: #e9f6ef; color: #26734f; }
     .settings-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
     .secondary-button { padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--muted); font-size: 10px; font-weight: 700; }
-    .primary-button { padding: 8px 11px; font-size: 10px; }
+    .primary-button { padding: 8px 11px; background: var(--maize); color: var(--navy); font-size: 10px; }
+    .primary-button:hover { background: #f0bb00; color: var(--navy); }
+    .primary-button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
     .fine-print { margin: 20px 0 0; color: #8a96a2; font-size: 9px; line-height: 1.6; text-align: center; }
     .toast { position: fixed; right: 22px; bottom: 22px; z-index: 2; padding: 11px 15px; border-radius: 9px; background: var(--navy); color: #fff; box-shadow: 0 7px 25px rgba(0,0,0,.18); font-size: 11px; opacity: 0; transform: translateY(8px); transition: .2s ease; pointer-events: none; }
     .toast.visible { opacity: 1; transform: translateY(0); }
-    .app-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin: 0 0 17px; padding: 5px; border: 1px solid var(--line); border-radius: 11px; background: #edf1f5; }
+    .app-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin: 0 0 17px; padding: 5px; border: 1px solid #d7e2ee; border-radius: 12px; background: #e5edf5; }
     .app-tab { min-height: 46px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 750; }
-    .app-tab.active { background: #fff; color: var(--navy); box-shadow: 0 2px 8px rgba(0,39,76,.08); }
+    .app-tab.active { background: var(--maize); color: var(--navy); box-shadow: 0 3px 9px rgba(0,39,76,.13); }
     .tab-panel[hidden] { display: none; }
     .log-card { max-width: 760px; margin: 0 auto; }
     .live-menu-card { width: 100%; }
+    .entry-card { max-width: 760px; margin: 18px auto 0; }
     .hall-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
     .hall-tab { min-width: 0; min-height: 44px; padding: 8px 9px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--muted); font-size: 11px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
-    .hall-tab.active { border-color: var(--navy); background: var(--navy); color: #fff; }
+    .hall-tab.active { border-color: var(--navy); background: var(--navy); color: var(--maize); }
     .hall-meal-status { min-height: 53px; display: flex; align-items: center; gap: 9px; padding: 12px 20px 0; color: var(--navy); font-size: 13px; font-weight: 750; }
     .hall-meal-status small { color: var(--muted); font-size: 11px; font-weight: 550; }
     .closed-state { display: inline-flex; align-items: center; gap: 8px; padding: 8px 11px; border: 1px solid #f1d2d0; border-radius: 8px; background: #fff0ef; color: #a53d38; font-size: 13px; font-weight: 800; }
     .closed-state .closed-icon { width: 9px; height: 9px; border-radius: 50%; background: #ce4843; box-shadow: 0 0 0 3px #f7d8d6; }
     .menu-list { padding-top: 6px; }
     @media (max-width: 850px) {
-      main { padding: 28px 20px 44px; }
+      main { padding: 16px 20px 44px; }
       .overview { grid-template-columns: 1fr; }
       .calorie-card { min-height: 160px; }
       .macro-card { min-height: 150px; }
@@ -169,12 +207,11 @@
       .brand-mark, .brand-mark svg { width: 38px; height: 38px; }
       .brand small { font-size: 8px; }
       .top-right { font-size: 10px; }
-      main { width: 100%; padding: 22px 14px 36px; }
-      .page-heading { align-items: stretch; flex-direction: column; gap: 15px; margin-bottom: 18px; }
-      h1 { font-size: clamp(26px, 7vw, 32px); }
-      .subtitle { font-size: 14px; line-height: 1.5; }
-      .date-wrap { min-height: 48px; align-self: stretch; justify-content: space-between; }
-      .date-wrap input { width: min(52vw, 170px); min-width: 0; min-height: 40px; text-align: right; }
+      main { width: 100%; padding: 12px 14px 36px; }
+      .page-heading { margin-bottom: 14px; }
+      .date-navigation { gap: 4px; padding: 4px; }
+      .date-nav-button, .calendar-button { width: 40px; height: 42px; }
+      .date-current { min-width: 136px; padding: 4px 8px; }
       .overview { gap: 12px; margin-bottom: 14px; }
       .card { border-radius: 13px; }
       .app-tabs { position: sticky; top: 0; z-index: 1; margin-bottom: 13px; }
@@ -216,10 +253,21 @@
       .status { margin: 0 14px 11px; padding: 11px; font-size: 12px; overflow-wrap: anywhere; }
       .custom-form { margin: 0 14px 13px; padding: 12px; }
       .custom-form-title { font-size: 13px; }
+      .food-lookup { padding: 10px; }
+      .food-lookup-actions { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+      .scan-button { min-height: 44px; font-size: 13px; }
+      .food-search label { font-size: 12px; }
+      .food-search-row { gap: 7px; }
+      .food-search-row .primary-button { min-height: 46px; }
+      .food-lookup-status { font-size: 12px; }
+      .food-result { padding: 10px; }
+      .food-result strong { font-size: 13px; }
+      .food-result small, .food-source { font-size: 11px; }
       .custom-fields { grid-template-columns: minmax(0, 1fr); gap: 10px; }
       .custom-fields label { font-size: 12px; }
+      .serving-help { font-size: 10px; }
       .custom-fields .field { min-height: 44px; margin-top: 5px; font-size: 14px; }
-      .custom-fields .custom-name { grid-column: auto; }
+      .custom-fields .custom-name, .custom-fields .custom-serving { grid-column: auto; }
       .custom-form-footer { gap: 8px; }
       .secondary-button { min-height: 44px; padding: 10px 14px; font-size: 12px; }
       .menu-list { max-height: none; overflow: visible; padding: 0 14px 12px; }
@@ -275,12 +323,22 @@
 
   <main>
     <div class="page-heading">
-      <div>
-        <p class="eyebrow">Campus nutrition tracker</p>
-        <h1>Eat well, Wolverines.</h1>
-        <p class="subtitle">Keep an eye on your nutrition, one dining hall meal at a time.</p>
+      <div class="date-navigation" role="group" aria-label="Choose a log date">
+        <button class="date-nav-button" id="previous-day" type="button" aria-label="Go to previous day" title="Previous day">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="date-current" id="today-button" type="button" title="Return to today">
+          <span id="date-label" aria-live="polite">Today</span>
+          <small id="date-detail"></small>
+        </button>
+        <button class="date-nav-button" id="next-day" type="button" aria-label="Go to next day" title="Next day">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="calendar-button" id="calendar-button" type="button" aria-label="Choose a specific date" title="Choose a date">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M16 3v4M8 3v4M3 10h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+        <input class="date-picker-input" id="log-date" type="date" aria-label="Choose log date" tabindex="-1">
       </div>
-      <label class="date-wrap" for="log-date">DAILY LOG <input id="log-date" type="date" aria-label="Choose log date"></label>
     </div>
 
     <section class="overview" aria-label="Daily nutrition summary">
@@ -315,8 +373,8 @@
     </section>
 
     <nav class="app-tabs" id="app-tabs" role="tablist" aria-label="App sections">
-      <button class="app-tab active" id="daily-tab" type="button" role="tab" aria-selected="true" aria-controls="daily-view" data-view="daily-view">Daily log</button>
-      <button class="app-tab" id="menus-tab" type="button" role="tab" aria-selected="false" aria-controls="live-menus-view" data-view="live-menus-view">Live menus</button>
+      <button class="app-tab active" id="daily-tab" type="button" role="tab" aria-selected="true" aria-controls="daily-view" data-view="daily-view">Daily Log</button>
+      <button class="app-tab" id="menus-tab" type="button" role="tab" aria-selected="false" aria-controls="live-menus-view" data-view="live-menus-view">Live Menus</button>
     </nav>
 
     <section class="tab-panel" id="daily-view" role="tabpanel" aria-labelledby="daily-tab">
@@ -327,6 +385,51 @@
         </div>
         <div class="log-body" id="log-body"></div>
       </article>
+      <article class="card section-card live-menu-card entry-card">
+        <div class="section-head">
+          <div><h2 class="section-title">Add to your log</h2><p class="section-subtitle">Choose a dining hall item or add your own.</p></div>
+          <button class="sync-button custom-trigger" id="custom-toggle" type="button" aria-expanded="false">+ <span>Add custom item</span></button>
+        </div>
+        <div class="hall-tabs" id="entry-hall-tabs" role="tablist" aria-label="Dining halls for logging"></div>
+        <div class="hall-meal-status" id="entry-meal-status" aria-live="polite"></div>
+        <div class="custom-form-wrap">
+          <form class="custom-form" id="custom-form" hidden>
+            <div class="custom-form-title">Add a custom item to today's log</div>
+            <section class="food-lookup" aria-label="Find food nutrition">
+              <div class="food-lookup-actions">
+                <button class="scan-button" id="scan-barcode" type="button">▦ <span>Scan Barcode</span></button>
+                <div class="food-search">
+                  <label for="food-search">Search Food Database</label>
+                  <div class="food-search-row">
+                    <input class="field" id="food-search" type="search" maxlength="100" placeholder="Search foods or brands">
+                    <button class="primary-button" id="food-search-button" type="button">Search</button>
+                  </div>
+                </div>
+              </div>
+              <div class="food-lookup-status" id="food-lookup-status" role="status" aria-live="polite"></div>
+              <div class="food-search-results" id="food-search-results" aria-label="Food search results" hidden></div>
+              <div class="barcode-scanner" id="barcode-scanner" role="region" aria-label="Barcode scanner" hidden>
+                <div id="barcode-reader"></div>
+                <button class="secondary-button stop-scanner" id="stop-barcode" type="button" disabled>Close camera</button>
+              </div>
+              <div class="food-source">Food data from <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener noreferrer">Open Food Facts</a>.</div>
+            </section>
+            <div class="custom-fields">
+              <label class="custom-name">Item name<input class="field" name="name" type="text" maxlength="80" placeholder="e.g. Grilled chicken bowl" required></label>
+              <label class="custom-serving">Serving size<input class="field" name="servingSize" type="text" maxlength="60" placeholder="e.g. 1 cup or 100 g"></label>
+              <label>Servings<input class="field" name="servings" type="number" min="0.1" max="100" step="0.1" value="1" required><small class="serving-help">Scales nutrition values</small></label>
+              <label>Dining hall<select class="field" name="hall"><option>Bursley</option><option>East Quad</option><option>Markley</option><option>Mosher-Jordan</option><option>North Quad</option><option>South Quad</option><option>Twigs at Oxford</option><option>Wolverine Village</option><option>Other U-M location</option></select></label>
+              <label>Meal<select class="field" name="meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Sides</option></select></label>
+              <label>Calories (kcal)<input class="field" name="calories" type="number" min="0" max="10000" step="1" placeholder="350" required></label>
+              <label>Protein (g)<input class="field" name="protein" type="number" min="0" max="1000" step="0.1" placeholder="25" required></label>
+              <label>Carbs (g)<input class="field" name="carbs" type="number" min="0" max="1000" step="0.1" placeholder="40" required></label>
+              <label>Fat (g)<input class="field" name="fat" type="number" min="0" max="1000" step="0.1" placeholder="12" required></label>
+            </div>
+            <div class="custom-form-footer"><button class="secondary-button" id="cancel-custom" type="button">Cancel</button><button class="primary-button" type="submit">Add to today's log</button></div>
+          </form>
+        </div>
+        <div class="menu-list" id="entry-menu-list"></div>
+      </article>
     </section>
 
     <section class="tab-panel" id="live-menus-view" role="tabpanel" aria-labelledby="menus-tab" hidden>
@@ -335,7 +438,6 @@
           <div><h2 class="section-title">Live menus</h2><p class="section-subtitle" id="menu-subtitle">Today's menu for each dining hall.</p></div>
           <div class="menu-actions">
             <button class="sync-button" id="sync-button" type="button">↻ <span>Refresh menu</span></button>
-            <button class="sync-button custom-trigger" id="custom-toggle" type="button" aria-expanded="false">+ <span>Add custom item</span></button>
             <a class="sync-button" href="https://dining.umich.edu/menus-locations/dining-halls/" target="_blank" rel="noopener noreferrer" id="official-menu-button">↗ <span>Official menu</span></a>
           </div>
         </div>
@@ -343,19 +445,6 @@
         <div class="hall-meal-status" id="hall-meal-status" aria-live="polite"></div>
         <div class="source-note"><span>i</span><span>Menu items and nutrition come from U-M's published dining information. Menu offerings can change; verify details at the <a href="https://dining.umich.edu/menus-locations/dining-halls/" target="_blank" rel="noopener noreferrer">official U-M menu ↗</a>.</span></div>
         <div class="status" id="menu-status" role="status" aria-live="polite"></div>
-        <form class="custom-form" id="custom-form" hidden>
-          <div class="custom-form-title">Add a menu item with its listed nutrition</div>
-          <div class="custom-fields">
-            <label class="custom-name">Item name<input class="field" name="name" type="text" maxlength="80" placeholder="e.g. Grilled chicken bowl" required></label>
-            <label>Dining hall<select class="field" name="hall"><option>Bursley</option><option>East Quad</option><option>Markley</option><option>Mosher-Jordan</option><option>North Quad</option><option>South Quad</option><option>Twigs at Oxford</option><option>Wolverine Village</option><option>Other U-M location</option></select></label>
-            <label>Meal<select class="field" name="meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Sides</option></select></label>
-            <label>Calories (kcal)<input class="field" name="calories" type="number" min="0" max="10000" step="1" placeholder="350" required></label>
-            <label>Protein (g)<input class="field" name="protein" type="number" min="0" max="1000" step="0.1" placeholder="25" required></label>
-            <label>Carbs (g)<input class="field" name="carbs" type="number" min="0" max="1000" step="0.1" placeholder="40" required></label>
-            <label>Fat (g)<input class="field" name="fat" type="number" min="0" max="1000" step="0.1" placeholder="12" required></label>
-          </div>
-          <div class="custom-form-footer"><button class="secondary-button" id="cancel-custom" type="button">Cancel</button><button class="primary-button" type="submit">Add to today's log</button></div>
-        </form>
         <div class="menu-list" id="menu-list"></div>
       </article>
     </section>
@@ -379,7 +468,7 @@
         { id: "broccoli", name: "Roasted Broccoli", hall: "Bursley", meal: "Sides", category: "Sides", calories: 95, protein: 4, carbs: 12, fat: 4 },
         { id: "tofu-stir-fry", name: "Tofu Vegetable Stir-Fry", hall: "Twigs at Oxford", meal: "Dinner", category: "Dinner", calories: 390, protein: 22, carbs: 43, fat: 16 }
       ];
-      const defaultGoals = { calories: 2000, protein: 100, carbs: 250, fat: 70 };
+      const defaultGoals = { calories: 2000, protein: 100, carbs: 250, fat: 66.7 };
       const diningHalls = ["Bursley", "East Quad", "Markley", "Mosher-Jordan", "North Quad", "South Quad", "Twigs at Oxford", "Wolverine Village"];
       const state = {
         menu: sampleMenu.map(item => ({ ...item, source: "sample" })),
@@ -396,6 +485,29 @@
       function localDateString(date) {
         const offset = date.getTimezoneOffset();
         return new Date(date.getTime() - offset * 60000).toISOString().slice(0, 10);
+      }
+      function renderDateNavigation() {
+        const selectedDate = new Date(state.date + "T12:00:00");
+        const selectedLabel = selectedDate.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+        const isToday = state.date === localDateString(new Date());
+        $("date-label").textContent = isToday
+          ? "Today"
+          : selectedDate.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+        $("date-detail").textContent = selectedLabel;
+        $("today-button").setAttribute("aria-label", isToday ? "Today" : `Selected ${selectedLabel}. Return to today.`);
+        dateInput.value = state.date;
+      }
+      function changeLogDate(dateValue) {
+        if (!dateValue || dateValue === state.date) return;
+        state.date = dateValue;
+        state.hallData[dateValue] = {};
+        render();
+        loadLiveMenu(false, state.selectedHall);
+      }
+      function shiftLogDate(days) {
+        const selectedDate = new Date(state.date + "T12:00:00");
+        selectedDate.setDate(selectedDate.getDate() + days);
+        changeLogDate(localDateString(selectedDate));
       }
       function loadJson(key, fallback) {
         try {
@@ -418,6 +530,333 @@
       function escapeHtml(value) {
         return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
       }
+      let foodSearchProducts = [];
+      let foodSearchRequest = 0;
+      let qrLibraryPromise = null;
+      let barcodeScanner = null;
+      let scannerStarting = false;
+      let scannerRequest = 0;
+      let barcodeHandled = false;
+      const nutritionFieldNames = ["calories", "protein", "carbs", "fat"];
+
+      function setFoodLookupStatus(message, isError) {
+        const status = $("food-lookup-status");
+        status.textContent = message;
+        status.className = "food-lookup-status show" + (isError ? " error" : "");
+      }
+      function getErrorMessage(error) {
+        return error instanceof Error ? error.message : String(error);
+      }
+      function loadHtml5Qrcode() {
+        if (window.Html5Qrcode) return Promise.resolve(window.Html5Qrcode);
+        if (!qrLibraryPromise) {
+          qrLibraryPromise = new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js";
+            script.onload = () => window.Html5Qrcode
+              ? resolve(window.Html5Qrcode)
+              : reject(new Error("The barcode scanner library did not initialize."));
+            script.onerror = () => {
+              script.remove();
+              reject(new Error("Could not load the barcode scanner library. Check your internet connection and try again."));
+            };
+            document.head.appendChild(script);
+          }).catch(error => {
+            qrLibraryPromise = null;
+            throw error;
+          });
+        }
+        return qrLibraryPromise;
+      }
+      function readNutrient(nutriments, keys) {
+        for (const key of keys) {
+          const value = nutriments[key];
+          if (value === undefined || value === null || value === "") continue;
+          const number = Number(value);
+          if (Number.isFinite(number) && number >= 0) return number;
+        }
+        return null;
+      }
+      function extractFoodNutrition(product) {
+        const nutriments = product && product.nutriments;
+        if (!nutriments || typeof nutriments !== "object") return null;
+        const extract = suffix => {
+          let calories = readNutrient(nutriments, ["energy-kcal_" + suffix]);
+          if (calories === null) {
+            const kilojoules = readNutrient(nutriments, ["energy-kj_" + suffix]);
+            if (kilojoules !== null) calories = kilojoules / 4.184;
+          }
+          if (calories === null && suffix === "100g") {
+            calories = readNutrient(nutriments, ["energy-kcal_value"]);
+          }
+          const values = {
+            calories,
+            protein: readNutrient(nutriments, ["proteins_" + suffix]),
+            carbs: readNutrient(nutriments, ["carbohydrates_" + suffix]),
+            fat: readNutrient(nutriments, ["fat_" + suffix])
+          };
+          return Object.values(values).every(value => value !== null) ? values : null;
+        };
+        const perServing = extract("serving");
+        const perHundredGrams = extract("100g");
+        if (perServing) {
+          return { ...perServing, servingSize: String(product.serving_size || "1 serving") };
+        }
+        if (perHundredGrams) {
+          return { ...perHundredGrams, servingSize: "100 g" };
+        }
+        return null;
+      }
+      function getFoodName(product) {
+        if (!product || typeof product !== "object") return "";
+        return String(product.product_name_en || product.product_name || product.generic_name || "").trim();
+      }
+      function formatNutritionValue(name, value) {
+        return String(name === "calories" ? Math.round(value) : Math.round(value * 10) / 10);
+      }
+      function clearServingBases() {
+        nutritionFieldNames.forEach(name => {
+          delete $("custom-form").elements.namedItem(name).dataset.perServing;
+        });
+      }
+      function applyServingCount() {
+        const count = Number($("custom-form").elements.namedItem("servings").value);
+        if (!Number.isFinite(count) || count <= 0) return;
+        nutritionFieldNames.forEach(name => {
+          const field = $("custom-form").elements.namedItem(name);
+          const perServing = Number(field.dataset.perServing);
+          if (Number.isFinite(perServing)) field.value = formatNutritionValue(name, perServing * count);
+        });
+      }
+      function trackNutritionEdit(event) {
+        const field = event.target;
+        if (!nutritionFieldNames.includes(field.name)) return;
+        const count = Number($("custom-form").elements.namedItem("servings").value);
+        if (field.value === "" || !Number.isFinite(count) || count <= 0) {
+          delete field.dataset.perServing;
+          return;
+        }
+        field.dataset.perServing = String(Number(field.value) / count);
+      }
+      function fillFoodForm(product) {
+        const name = getFoodName(product);
+        const nutrition = extractFoodNutrition(product);
+        if (!name || !nutrition) return false;
+        const form = $("custom-form");
+        form.elements.namedItem("name").value = name;
+        form.elements.namedItem("servingSize").value = nutrition.servingSize;
+        form.elements.namedItem("servings").value = "1";
+        nutritionFieldNames.forEach(fieldName => {
+          const field = form.elements.namedItem(fieldName);
+          field.dataset.perServing = String(nutrition[fieldName]);
+          field.value = formatNutritionValue(fieldName, nutrition[fieldName]);
+        });
+        return true;
+      }
+      function renderFoodSearchResults(products) {
+        foodSearchProducts = products.filter(product => getFoodName(product) && extractFoodNutrition(product));
+        const results = $("food-search-results");
+        results.hidden = false;
+        if (!foodSearchProducts.length) {
+          results.innerHTML = `<div class="empty-search">No foods with complete calorie and macro data were found. Try another search.</div>`;
+          return;
+        }
+        results.innerHTML = foodSearchProducts.map((product, index) => {
+          const nutrition = extractFoodNutrition(product);
+          const brand = String(product.brands || "").trim();
+          const description = [
+            brand,
+            nutrition.servingSize,
+            `${Math.round(nutrition.calories)} kcal`,
+            `P ${Math.round(nutrition.protein)}g`,
+            `C ${Math.round(nutrition.carbs)}g`,
+            `F ${Math.round(nutrition.fat)}g`
+          ].filter(Boolean).join(" · ");
+          return `<button class="food-result" type="button" data-food-index="${index}">
+            <strong>${escapeHtml(getFoodName(product))}</strong>
+            <small>${escapeHtml(description)}</small>
+          </button>`;
+        }).join("");
+      }
+      async function searchFoodDatabase() {
+        const query = $("food-search").value.trim();
+        const requestId = ++foodSearchRequest;
+        const button = $("food-search-button");
+        if (!query) {
+          button.disabled = false;
+          setFoodLookupStatus("Enter a food or brand to search.", true);
+          $("food-search").focus();
+          return;
+        }
+        button.disabled = true;
+        $("food-search-results").hidden = true;
+        setFoodLookupStatus("Searching Open Food Facts...");
+        try {
+          await stopBarcodeScanner();
+          const params = new URLSearchParams({
+            search_terms: query,
+            search_simple: "1",
+            action: "process",
+            json: "1",
+            page_size: "10",
+            fields: "code,product_name,product_name_en,generic_name,brands,serving_size,nutriments"
+          });
+          const response = await fetch("https://world.openfoodfacts.org/cgi/search.pl?" + params.toString(), {
+            headers: { Accept: "application/json" }
+          });
+          if (!response.ok) throw new Error("Food database request failed (" + response.status + ").");
+          const result = await response.json();
+          if (requestId !== foodSearchRequest) return;
+          const products = Array.isArray(result.products) ? result.products : [];
+          renderFoodSearchResults(products);
+          setFoodLookupStatus(foodSearchProducts.length
+            ? `Found ${foodSearchProducts.length} foods. Select one to fill the entry.`
+            : "No matching foods with complete nutrition data were found.");
+        } catch (error) {
+          if (requestId !== foodSearchRequest) return;
+          setFoodLookupStatus("Food search failed: " + getErrorMessage(error), true);
+          console.error("Open Food Facts search failed:", error);
+        } finally {
+          if (requestId === foodSearchRequest) button.disabled = false;
+        }
+      }
+      async function lookupBarcode(rawCode) {
+        const barcode = String(rawCode).trim();
+        if (!barcode) {
+          setFoodLookupStatus("The scanner did not return a barcode or QR code.", true);
+          return;
+        }
+        setFoodLookupStatus("Looking up code " + barcode + "...");
+        try {
+          const response = await fetch("https://world.openfoodfacts.org/api/v0/product/" + encodeURIComponent(barcode) + ".json", {
+            headers: { Accept: "application/json" }
+          });
+          if (!response.ok) throw new Error("Food database request failed (" + response.status + ").");
+          const result = await response.json();
+          if (result.status !== 1 || !result.product) {
+            throw new Error("No Open Food Facts product was found for this code.");
+          }
+          if (!fillFoodForm(result.product)) {
+            throw new Error("This product is missing a name or complete serving nutrition data.");
+          }
+          $("food-search-results").hidden = true;
+          setFoodLookupStatus("Loaded " + getFoodName(result.product) + ". Adjust the serving amount if needed.");
+          $("custom-form").elements.namedItem("name").focus();
+        } catch (error) {
+          setFoodLookupStatus("Barcode lookup failed: " + getErrorMessage(error), true);
+          console.error("Open Food Facts barcode lookup failed:", error);
+        }
+      }
+      async function handleBarcodeDetected(decodedText) {
+        const stopped = await stopBarcodeScanner();
+        await lookupBarcode(decodedText);
+        if (!stopped) {
+          setFoodLookupStatus("The camera may still be active. " + $("food-lookup-status").textContent, true);
+        }
+      }
+      async function startBarcodeScanner() {
+        if (scannerStarting || barcodeScanner) return;
+        const requestId = ++scannerRequest;
+        scannerStarting = true;
+        barcodeHandled = false;
+        $("barcode-scanner").hidden = false;
+        $("stop-barcode").disabled = true;
+        $("food-search-results").hidden = true;
+        setFoodLookupStatus("Loading barcode scanner...");
+        let scanner = null;
+        try {
+          const Html5Qrcode = await loadHtml5Qrcode();
+          if (requestId !== scannerRequest) {
+            scannerStarting = false;
+            return;
+          }
+          const formats = window.Html5QrcodeSupportedFormats;
+          if (!formats) throw new Error("The scanner does not expose supported barcode formats.");
+          const formatsToSupport = [
+            formats.QR_CODE, formats.EAN_13, formats.EAN_8, formats.UPC_A, formats.UPC_E
+          ].filter(format => format !== undefined);
+          if (!formatsToSupport.length) throw new Error("UPC, EAN, and QR scanning are unavailable.");
+          scanner = new Html5Qrcode("barcode-reader", { formatsToSupport, verbose: false });
+          barcodeScanner = scanner;
+          setFoodLookupStatus("Starting your rear camera. Allow camera access when prompted...");
+          await scanner.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 240, height: 240 } },
+            decodedText => {
+              if (barcodeHandled) return;
+              barcodeHandled = true;
+              handleBarcodeDetected(decodedText);
+            }
+          );
+          if (requestId !== scannerRequest) {
+            try {
+              await scanner.stop();
+              scanner.clear();
+            } catch (error) {
+              setFoodLookupStatus("Could not close the camera: " + getErrorMessage(error), true);
+              console.error("Could not close a cancelled barcode scan:", error);
+            }
+            if (barcodeScanner === scanner) barcodeScanner = null;
+            $("barcode-reader").replaceChildren();
+            scannerStarting = false;
+            return;
+          }
+          scannerStarting = false;
+          $("stop-barcode").disabled = false;
+          setFoodLookupStatus("Point your camera at a UPC, EAN, or QR code.");
+        } catch (error) {
+          if (requestId !== scannerRequest) {
+            if (barcodeScanner === scanner) barcodeScanner = null;
+            $("barcode-reader").replaceChildren();
+            scannerStarting = false;
+            return;
+          }
+          scannerStarting = false;
+          barcodeScanner = null;
+          $("barcode-scanner").hidden = true;
+          $("barcode-reader").replaceChildren();
+          setFoodLookupStatus("Could not start the camera. Allow camera access and use HTTPS or localhost. " + getErrorMessage(error), true);
+          console.error("Barcode scanner failed to start:", error);
+        }
+      }
+      async function stopBarcodeScanner() {
+        const scanner = barcodeScanner;
+        if (scannerStarting) {
+          scannerRequest++;
+          $("stop-barcode").disabled = true;
+          $("barcode-scanner").hidden = true;
+          return true;
+        }
+        if (!scanner) {
+          $("barcode-scanner").hidden = true;
+          $("barcode-reader").replaceChildren();
+          return true;
+        }
+        $("stop-barcode").disabled = true;
+        try {
+          await scanner.stop();
+          scanner.clear();
+          if (barcodeScanner === scanner) barcodeScanner = null;
+          $("barcode-reader").replaceChildren();
+          $("barcode-scanner").hidden = true;
+          return true;
+        } catch (error) {
+          $("stop-barcode").disabled = false;
+          setFoodLookupStatus("Could not close the camera: " + getErrorMessage(error), true);
+          console.error("Barcode scanner failed to stop:", error);
+          return false;
+        }
+      }
+      function resetFoodLookup() {
+        foodSearchRequest++;
+        $("food-search-button").disabled = false;
+        $("food-search").value = "";
+        $("food-search-results").replaceChildren();
+        $("food-search-results").hidden = true;
+        $("food-lookup-status").className = "food-lookup-status";
+        $("food-lookup-status").textContent = "";
+        foodSearchProducts = [];
+      }
       function currentEntries() {
         return Array.isArray(state.logs[state.date]) ? state.logs[state.date] : [];
       }
@@ -432,6 +871,36 @@
       }
       function percent(value, goal) {
         return goal > 0 ? Math.round(value / goal * 100) : 0;
+      }
+      function macroCalories(goals) {
+        return Math.round(goals.protein * 4 + goals.carbs * 4 + goals.fat * 9);
+      }
+      function validGoals(goals) {
+        return Number.isInteger(goals.calories) && goals.calories >= 1 && goals.calories <= 10000 &&
+          goals.protein >= 1 && goals.protein <= 1000 &&
+          goals.carbs >= 1 && goals.carbs <= 1000 &&
+          goals.fat >= 1 && goals.fat <= 1000 &&
+          Object.values(goals).every(Number.isFinite);
+      }
+      function updateGoalMatch() {
+        const status = $("goal-calorie-match");
+        if (!status) return;
+        const values = {
+          calories: Number($("goal-calories").value),
+          protein: Number($("goal-protein").value),
+          carbs: Number($("goal-carbs").value),
+          fat: Number($("goal-fat").value)
+        };
+        const valid = validGoals(values);
+        const total = macroCalories(values);
+        const matches = valid && total === values.calories;
+        status.classList.toggle("is-match", matches);
+        status.textContent = !valid
+          ? "Enter a whole-number calorie target and positive macro targets within the allowed ranges."
+          : matches
+            ? `Macro targets add up to ${total.toLocaleString()} kcal and match your calorie target.`
+            : `Macro targets add up to ${total.toLocaleString()} kcal; adjust them to match your ${values.calories.toLocaleString()} kcal target.`;
+        $("save-goals").disabled = !matches;
       }
       function renderSummary() {
         const sum = totals(currentEntries());
@@ -452,6 +921,14 @@
         });
       }
       function renderMenu() {
+        const setMenuMessage = message => {
+          $("menu-list").innerHTML = message;
+          $("entry-menu-list").innerHTML = message;
+        };
+        const setMealStatus = message => {
+          $("hall-meal-status").innerHTML = message;
+          $("entry-meal-status").innerHTML = message;
+        };
         const hallInfo = state.hallData[state.date] && state.hallData[state.date][state.selectedHall];
         const hasLiveData = Boolean(hallInfo && !hallInfo.error);
         const timeParts = new Intl.DateTimeFormat("en-US", {
@@ -474,53 +951,58 @@
               : null;
         let meal = activeHours ? activeHours.meal : hasLiveData ? null : fallbackMeal;
         if (hasLiveData && hallInfo.closed) {
-          $("hall-meal-status").innerHTML = `<span class="closed-state"><span class="closed-icon" aria-hidden="true"></span>${escapeHtml(state.selectedHall)} closed</span>`;
-          $("menu-list").innerHTML = "";
+          setMealStatus(`<span class="closed-state"><span class="closed-icon" aria-hidden="true"></span>${escapeHtml(state.selectedHall)} closed</span>`);
+          setMenuMessage("");
           state.menu = [];
           return;
         }
         if (hasLiveData && (!Array.isArray(hallInfo.hours) || hallInfo.hours.length === 0)) {
-          $("hall-meal-status").textContent = "Dining hours unavailable";
-          $("menu-list").innerHTML = `<div class="empty-search">U-M's current hours could not be read for this dining hall.</div>`;
+          setMealStatus("Dining hours unavailable");
+          setMenuMessage(`<div class="empty-search">U-M's current hours could not be read for this dining hall.</div>`);
+          state.menu = [];
           return;
         }
         if (hasLiveData && !activeHours) {
-          $("hall-meal-status").innerHTML = `<span class="closed-state"><span class="closed-icon" aria-hidden="true"></span>${escapeHtml(state.selectedHall)} closed</span>`;
-          $("menu-list").innerHTML = "";
+          setMealStatus(`<span class="closed-state"><span class="closed-icon" aria-hidden="true"></span>${escapeHtml(state.selectedHall)} closed</span>`);
+          setMenuMessage("");
           state.menu = [];
           return;
         }
         if (!hasLiveData && !meal) {
-          $("hall-meal-status").textContent = "Live hours unavailable";
-          $("menu-list").innerHTML = `<div class="empty-search">Live hours are unavailable, so we can't confirm whether ${escapeHtml(state.selectedHall)} is open right now.</div>`;
+          setMealStatus("Live hours unavailable");
+          setMenuMessage(`<div class="empty-search">Live hours are unavailable, so we can't confirm whether ${escapeHtml(state.selectedHall)} is open right now.</div>`);
           state.menu = [];
           return;
         }
         if (activeHours) {
-          $("hall-meal-status").innerHTML = `<span>${escapeHtml(state.selectedHall)}</span><span class="tag live">Open now</span><small>${escapeHtml(meal)} · ${escapeHtml(activeHours.display || "")}</small>`;
+          setMealStatus(`<span>${escapeHtml(state.selectedHall)}</span><span class="tag live">Open now</span><small>${escapeHtml(meal)} · ${escapeHtml(activeHours.display || "")}</small>`);
           state.menu = hallInfo.items || [];
         } else {
-          $("hall-meal-status").innerHTML = meal
+          setMealStatus(meal
             ? `<span>${escapeHtml(state.selectedHall)}</span><span class="tag">Sample</span><small>${escapeHtml(meal)} · live hours unavailable</small>`
-            : `<span class="closed-state"><span class="closed-icon" aria-hidden="true"></span>${escapeHtml(state.selectedHall)} closed</span>`;
+            : `<span class="closed-state"><span class="closed-icon" aria-hidden="true"></span>${escapeHtml(state.selectedHall)} closed</span>`);
           state.menu = sampleMenu.filter(item => item.hall === state.selectedHall && item.meal === meal).map(item => ({ ...item, source: "sample" }));
         }
         const items = state.menu.filter(item => item.meal === meal);
-        $("menu-list").innerHTML = items.length ? items.map(item => `
+        const renderItems = includeAddButton => items.length ? items.map(item => `
           <div class="menu-item">
             <div>
               <div class="item-title">${escapeHtml(item.name)} <span class="tag ${item.source === "live" || item.source === "custom" ? "live" : ""}">${item.source === "live" ? "Live" : item.source === "custom" ? "Custom" : "Sample"}</span></div>
               <div class="item-detail">${escapeHtml(item.hall || "U-M Dining")} · ${escapeHtml(item.meal || item.category || "Menu item")}${item.servingSize ? " · " + escapeHtml(item.servingSize) : ""}</div>
               <div class="item-macros"><b>${Math.round(item.calories)} kcal</b><span>P ${Math.round(item.protein)}g</span><span>C ${Math.round(item.carbs)}g</span><span>F ${Math.round(item.fat)}g</span></div>
             </div>
-            <button class="add-button" type="button" data-add="${escapeHtml(item.id)}" aria-label="Add ${escapeHtml(item.name)} to your log" title="Add to today's log">+</button>
+            ${includeAddButton ? `<button class="add-button" type="button" data-add="${escapeHtml(item.id)}" aria-label="Add ${escapeHtml(item.name)} to your log" title="Add to today's log">+</button>` : ""}
           </div>`).join("") : `<div class="empty-search">No ${escapeHtml(meal.toLowerCase())} menu items with complete nutrition facts were found.</div>`;
+        $("menu-list").innerHTML = renderItems(false);
+        $("entry-menu-list").innerHTML = renderItems(true);
       }
       function renderHallTabs() {
-        $("hall-tabs").innerHTML = diningHalls.map(hall => `
+        const renderTabs = controls => diningHalls.map(hall => `
           <button class="hall-tab${hall === state.selectedHall ? " active" : ""}" type="button" role="tab"
-            aria-selected="${hall === state.selectedHall}" aria-controls="menu-list"
+            aria-selected="${hall === state.selectedHall}" aria-controls="${controls}"
             data-hall="${escapeHtml(hall)}">${escapeHtml(hall)}</button>`).join("");
+        $("hall-tabs").innerHTML = renderTabs("menu-list");
+        $("entry-hall-tabs").innerHTML = renderTabs("entry-menu-list");
       }
       function renderLog() {
         const entries = currentEntries();
@@ -532,25 +1014,29 @@
           <div class="meal-group">
             <div class="meal-heading"><span>${escapeHtml(meal)}</span><small>${group.reduce((n, item) => n + (Number(item.calories) || 0), 0).toLocaleString()} kcal</small></div>
             ${group.map(item => `<div class="log-entry">
-              <div><div class="log-entry-name">${escapeHtml(item.name)}</div><div class="log-entry-info">${escapeHtml(item.hall || "U-M Dining")} · P ${Math.round(item.protein || 0)}g · C ${Math.round(item.carbs || 0)}g · F ${Math.round(item.fat || 0)}g</div></div>
+              <div><div class="log-entry-name">${escapeHtml(item.name)}</div><div class="log-entry-info">${escapeHtml(item.hall || "U-M Dining")}${item.servingSize ? " · " + escapeHtml(item.servingSize) : ""} · P ${Math.round(item.protein || 0)}g · C ${Math.round(item.carbs || 0)}g · F ${Math.round(item.fat || 0)}g</div></div>
               <div class="entry-actions"><span class="entry-cal">${Math.round(item.calories || 0)} kcal</span><button class="remove-button" type="button" data-remove="${item.index}" aria-label="Remove ${escapeHtml(item.name)}" title="Remove">×</button></div>
             </div>`).join("")}
           </div>`).join("");
         const sum = totals(entries);
         const logMarkup = entries.length
           ? groupMarkup + `<div class="log-footer"><span>Total for the day</span><strong>${sum.calories.toLocaleString()} kcal</strong></div>`
-          : `<div class="log-empty"><span class="plate">◌</span>Your log is looking a little light.<br>Add something from the campus menu to get started.</div>`;
+          : `<div class="log-empty"><span class="plate">◌</span>Your log is looking a little light.<br>Add a menu item below to get started.</div>`;
         $("log-body").innerHTML = logMarkup + `<div class="settings"><button class="text-button" id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings-panel">Edit calorie &amp; macro targets</button></div><div class="settings-panel" id="settings-panel">
             <div class="settings-grid">
               <label>Calories (kcal)<input type="number" min="1" max="10000" id="goal-calories" value="${state.goals.calories}"></label>
-              <label>Protein (g)<input type="number" min="1" max="1000" id="goal-protein" value="${state.goals.protein}"></label>
-              <label>Carbs (g)<input type="number" min="1" max="1000" id="goal-carbs" value="${state.goals.carbs}"></label>
-              <label>Fat (g)<input type="number" min="1" max="1000" id="goal-fat" value="${state.goals.fat}"></label>
+              <label>Protein (g)<input type="number" min="1" max="1000" step="0.1" id="goal-protein" value="${state.goals.protein}"></label>
+              <label>Carbs (g)<input type="number" min="1" max="1000" step="0.1" id="goal-carbs" value="${state.goals.carbs}"></label>
+              <label>Fat (g)<input type="number" min="1" max="1000" step="0.1" id="goal-fat" value="${state.goals.fat}"></label>
             </div>
+            <p class="goal-calorie-help">Rounded macro calories (protein × 4 + carbs × 4 + fat × 9) must match the calorie target.</p>
+            <p class="goal-match" id="goal-calorie-match" role="status"></p>
             <div class="settings-actions"><button class="secondary-button" id="cancel-goals" type="button">Cancel</button><button class="primary-button" id="save-goals" type="button">Save goals</button></div>
           </div>`;
+        updateGoalMatch();
       }
       function render() {
+        renderDateNavigation();
         renderSummary();
         renderHallTabs();
         renderMenu();
@@ -651,31 +1137,40 @@
           }
         }
       }
-      function addCustomItem(event) {
+      async function addCustomItem(event) {
         event.preventDefault();
         const form = event.currentTarget;
         if (!form.reportValidity()) return;
         const values = new FormData(form);
         const meal = String(values.get("meal"));
+        const servings = Number(values.get("servings"));
+        const servingDescription = String(values.get("servingSize")).trim();
         const item = {
           id: "custom-" + Date.now(),
           name: String(values.get("name")).trim(),
           hall: String(values.get("hall")),
           meal,
           category: meal,
+          servingSize: servingDescription
+            ? (servings === 1 ? servingDescription : servings + " × " + servingDescription)
+            : (servings === 1 ? "" : servings + " servings"),
           calories: Number(values.get("calories")),
           protein: Number(values.get("protein")),
           carbs: Number(values.get("carbs")),
           fat: Number(values.get("fat")),
           source: "custom"
         };
-        if (!item.name || [item.calories, item.protein, item.carbs, item.fat].some(value => !Number.isFinite(value) || value < 0)) {
+        if (!item.name || !Number.isFinite(servings) || servings <= 0 ||
+          [item.calories, item.protein, item.carbs, item.fat].some(value => !Number.isFinite(value) || value < 0)) {
           showToast("Enter a name and valid nutrition values.");
           return;
         }
+        if (!await stopBarcodeScanner()) return;
         state.logs[state.date] = [...currentEntries(), { ...item, logId: Date.now() + Math.random() }];
         persist();
         form.reset();
+        clearServingBases();
+        resetFoodLookup();
         form.hidden = true;
         $("custom-toggle").setAttribute("aria-expanded", "false");
         render();
@@ -694,7 +1189,7 @@
         });
         if (button.dataset.view === "live-menus-view") loadLiveMenu(false);
       });
-      $("hall-tabs").addEventListener("click", event => {
+      function selectHall(event) {
         const button = event.target.closest("[data-hall]");
         if (!button) return;
         state.selectedHall = button.dataset.hall;
@@ -705,10 +1200,15 @@
         } else {
           loadLiveMenu(false, state.selectedHall);
         }
-      });
-      $("menu-list").addEventListener("click", event => {
+      }
+      $("hall-tabs").addEventListener("click", selectHall);
+      $("entry-hall-tabs").addEventListener("click", selectHall);
+      $("entry-menu-list").addEventListener("click", event => {
         const button = event.target.closest("[data-add]");
         if (button) addItem(button.dataset.add);
+      });
+      $("log-body").addEventListener("input", event => {
+        if (event.target.matches("#goal-calories, #goal-protein, #goal-carbs, #goal-fat")) updateGoalMatch();
       });
       $("log-body").addEventListener("click", event => {
         const remove = event.target.closest("[data-remove]");
@@ -727,8 +1227,13 @@
             carbs: Number($("goal-carbs").value),
             fat: Number($("goal-fat").value)
           };
-          if (Object.values(values).some(value => !Number.isFinite(value) || value <= 0)) {
-            showToast("Enter a daily goal greater than zero for each field.");
+          if (!validGoals(values)) {
+            showToast("Enter goal values within the allowed ranges.");
+            return;
+          }
+          if (macroCalories(values) !== values.calories) {
+            updateGoalMatch();
+            showToast("Protein, carbs, and fat targets must add up to your calorie target.");
             return;
           }
           state.goals = values;
@@ -737,27 +1242,63 @@
           showToast("Daily goals updated");
         }
       });
-      dateInput.addEventListener("change", () => {
-        if (!dateInput.value) return;
-        state.date = dateInput.value;
-        render();
-        state.hallData[state.date] = {};
-        loadLiveMenu(false, state.selectedHall);
-      });
-      $("sync-button").addEventListener("click", () => loadLiveMenu(true));
-      $("custom-toggle").addEventListener("click", () => {
-        const form = $("custom-form");
-        form.hidden = !form.hidden;
-        $("custom-toggle").setAttribute("aria-expanded", String(!form.hidden));
-        if (!form.hidden) {
-          form.querySelector('[name="hall"]').value = state.selectedHall;
-          form.querySelector('[name="name"]').focus();
+      $("previous-day").addEventListener("click", () => shiftLogDate(-1));
+      $("next-day").addEventListener("click", () => shiftLogDate(1));
+      $("today-button").addEventListener("click", () => changeLogDate(localDateString(new Date())));
+      $("calendar-button").addEventListener("click", () => {
+        if (typeof dateInput.showPicker === "function") dateInput.showPicker();
+        else {
+          dateInput.focus();
+          dateInput.click();
         }
       });
-      $("cancel-custom").addEventListener("click", () => {
+      dateInput.addEventListener("change", () => changeLogDate(dateInput.value));
+      $("sync-button").addEventListener("click", () => loadLiveMenu(true));
+      $("custom-toggle").addEventListener("click", async () => {
+        const form = $("custom-form");
+        if (!form.hidden) {
+          if (!await stopBarcodeScanner()) return;
+          form.hidden = true;
+          $("custom-toggle").setAttribute("aria-expanded", "false");
+          return;
+        }
+        form.hidden = false;
+        $("custom-toggle").setAttribute("aria-expanded", "true");
+        form.querySelector('[name="hall"]').value = state.selectedHall;
+        form.querySelector('[name="name"]').focus();
+      });
+      $("cancel-custom").addEventListener("click", async () => {
+        if (!await stopBarcodeScanner()) return;
         $("custom-form").reset();
+        clearServingBases();
+        resetFoodLookup();
         $("custom-form").hidden = true;
         $("custom-toggle").setAttribute("aria-expanded", "false");
+      });
+      $("custom-form").addEventListener("input", event => {
+        if (event.target.name === "servings") applyServingCount();
+        else trackNutritionEdit(event);
+      });
+      $("scan-barcode").addEventListener("click", startBarcodeScanner);
+      $("stop-barcode").addEventListener("click", stopBarcodeScanner);
+      $("food-search-button").addEventListener("click", searchFoodDatabase);
+      $("food-search").addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          searchFoodDatabase();
+        }
+      });
+      $("food-search-results").addEventListener("click", event => {
+        const button = event.target.closest("[data-food-index]");
+        if (!button) return;
+        const product = foodSearchProducts[Number(button.dataset.foodIndex)];
+        if (!product || !fillFoodForm(product)) {
+          setFoodLookupStatus("That result does not have complete nutrition data.", true);
+          return;
+        }
+        $("food-search-results").hidden = true;
+        setFoodLookupStatus("Loaded " + getFoodName(product) + ". Adjust servings if needed.");
+        $("custom-form").elements.namedItem("name").focus();
       });
       $("custom-form").addEventListener("submit", addCustomItem);
       render();
