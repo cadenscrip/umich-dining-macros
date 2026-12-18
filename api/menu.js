@@ -77,6 +77,47 @@ function macroValue(pattern, text) {
   return match[1] && value === 1 ? 0.5 : value;
 }
 
+function canonicalMeal(value) {
+  const meal = value.trim().toLowerCase();
+  if (meal.startsWith("breakfast") || meal.startsWith("brunch")) return "Breakfast";
+  if (meal.startsWith("lunch")) return "Lunch";
+  if (meal.startsWith("dinner") || meal.startsWith("late night")) return "Dinner";
+  return value.trim();
+}
+
+function parseClock(value) {
+  const match = value.match(/(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)/i);
+  if (!match) return null;
+  let hour = Number(match[1]) % 12;
+  if (match[3].toLowerCase().startsWith("p")) hour += 12;
+  return hour * 60 + Number(match[2] || 0);
+}
+
+function parseHours(html) {
+  const list = html.match(/<ul\b(?=[^>]*\bclass\s*=\s*["'][^"']*\bcalhours\b[^"']*["'])[^>]*>([\s\S]*?)<\/ul\s*>/i);
+  if (!list) return [];
+  const hours = [];
+  for (const match of list[1].matchAll(/<li\b[^>]*>([\s\S]*?)<\/li\s*>/gi)) {
+    const titleMatch = match[1].match(/<span\b(?=[^>]*\bclass\s*=\s*["'][^"']*\bcalhours-title\b[^"']*["'])[^>]*>([\s\S]*?)<\/span\s*>/i);
+    const timesMatch = match[1].match(/<span\b(?=[^>]*\bclass\s*=\s*["'][^"']*\bcalhours-times\b[^"']*["'])[^>]*>([\s\S]*?)<\/span\s*>/i);
+    if (!titleMatch || !timesMatch) continue;
+    const title = textContent(titleMatch[1]);
+    const timeText = textContent(timesMatch[1]).replace(/[–—‑]/g, "-");
+    const range = timeText.match(/(.+?)\s*-\s*(.+)/);
+    if (!range) continue;
+    const start = parseClock(range[1]);
+    const end = parseClock(range[2]);
+    if (start === null || end === null) continue;
+    hours.push({ meal: canonicalMeal(title), start, end, display: timeText });
+  }
+  return hours;
+}
+
+function isHallClosed(html) {
+  const list = html.match(/<ul\b(?=[^>]*\bclass\s*=\s*["'][^"']*\bcalhours\b[^"']*["'])[^>]*>([\s\S]*?)<\/ul\s*>/i);
+  return Boolean(list && /<li\b[^>]*>\s*Closed\s*<\/li\s*>/i.test(list[1]));
+}
+
 function parseMenu(html, hall) {
   const items = [];
   const seen = new Set();
@@ -101,10 +142,7 @@ function parseMenu(html, hall) {
     const beforeItem = html.slice(0, nameMatch.index);
     const headings = [...beforeItem.matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3\s*>/gi)];
     const heading = headings.length ? textContent(headings[headings.length - 1][1]) : "";
-    let meal = "Sides";
-    if (/^breakfast/i.test(heading)) meal = "Breakfast";
-    else if (/^lunch/i.test(heading)) meal = "Lunch";
-    else if (/^(dinner|late night)/i.test(heading)) meal = "Dinner";
+    const meal = canonicalMeal(heading || "Sides");
 
     const key = `${hall}|${meal}|${name.toLowerCase()}`;
     if (seen.has(key)) continue;
@@ -143,11 +181,11 @@ async function fetchHall(hall, date) {
   if (/cf-chl-|checking your browser|just a moment/i.test(html)) {
     throw new Error(`${hall}: U-M's website returned a browser security check.`);
   }
-  const items = parseMenu(html, hall);
-  if (!items.length) {
-    throw new Error(`${hall}: no menu items with complete nutrition facts were found.`);
-  }
-  return items;
+  return {
+    items: parseMenu(html, hall),
+    hours: parseHours(html),
+    closed: isHallClosed(html)
+  };
 }
 
 function validDate(value) {
@@ -170,6 +208,7 @@ module.exports = async function handler(req, res) {
     ? req.query.date
     : new Date().toISOString().slice(0, 10);
   const requestedHall = typeof req.query.hall === "string" ? req.query.hall : "all";
+  const forceRefresh = req.query.refresh === "1";
   if (!validDate(date)) {
     return res.status(400).json({ error: "Date must use the YYYY-MM-DD format." });
   }
@@ -181,22 +220,33 @@ module.exports = async function handler(req, res) {
   const results = await Promise.allSettled(halls.map(hall => fetchHall(hall, date)));
   const items = [];
   const warnings = [];
+  const hallData = {};
   for (let index = 0; index < results.length; index += 1) {
     const result = results[index];
-    if (result.status === "fulfilled") items.push(...result.value);
-    else warnings.push(result.reason instanceof Error ? result.reason.message : `${halls[index]}: menu unavailable.`);
+    const hall = halls[index];
+    if (result.status === "fulfilled") {
+      hallData[hall] = result.value;
+      items.push(...result.value.items);
+      if (!result.value.closed && !result.value.items.length) warnings.push(`${hall}: no menu items with complete nutrition facts were found.`);
+      if (!result.value.closed && !result.value.hours.length) warnings.push(`${hall}: opening hours were not listed on the dining page.`);
+    } else {
+      const message = result.reason instanceof Error ? result.reason.message : `${hall}: menu unavailable.`;
+      hallData[hall] = { items: [], hours: [], error: message };
+      warnings.push(message);
+    }
   }
 
-  if (!items.length) {
+  if (Object.values(hallData).every(hall => hall.error)) {
     return res.status(502).json({
       error: warnings.join(" ") || "U-M's menu is temporarily unavailable."
     });
   }
 
-  res.setHeader("Cache-Control", CACHE_HEADER);
+  res.setHeader("Cache-Control", forceRefresh ? "no-store" : CACHE_HEADER);
   return res.status(200).json({
     date,
     items,
+    halls: hallData,
     warnings,
     source: `${BASE_URL}/`
   });

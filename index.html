@@ -138,6 +138,20 @@
     .fine-print { margin: 20px 0 0; color: #8a96a2; font-size: 9px; line-height: 1.6; text-align: center; }
     .toast { position: fixed; right: 22px; bottom: 22px; z-index: 2; padding: 11px 15px; border-radius: 9px; background: var(--navy); color: #fff; box-shadow: 0 7px 25px rgba(0,0,0,.18); font-size: 11px; opacity: 0; transform: translateY(8px); transition: .2s ease; pointer-events: none; }
     .toast.visible { opacity: 1; transform: translateY(0); }
+    .app-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin: 0 0 17px; padding: 5px; border: 1px solid var(--line); border-radius: 11px; background: #edf1f5; }
+    .app-tab { min-height: 46px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 750; }
+    .app-tab.active { background: #fff; color: var(--navy); box-shadow: 0 2px 8px rgba(0,39,76,.08); }
+    .tab-panel[hidden] { display: none; }
+    .log-card { max-width: 760px; margin: 0 auto; }
+    .live-menu-card { width: 100%; }
+    .hall-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+    .hall-tab { min-width: 0; min-height: 44px; padding: 8px 9px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--muted); font-size: 11px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+    .hall-tab.active { border-color: var(--navy); background: var(--navy); color: #fff; }
+    .hall-meal-status { min-height: 53px; display: flex; align-items: center; gap: 9px; padding: 12px 20px 0; color: var(--navy); font-size: 13px; font-weight: 750; }
+    .hall-meal-status small { color: var(--muted); font-size: 11px; font-weight: 550; }
+    .closed-state { display: inline-flex; align-items: center; gap: 8px; padding: 8px 11px; border: 1px solid #f1d2d0; border-radius: 8px; background: #fff0ef; color: #a53d38; font-size: 13px; font-weight: 800; }
+    .closed-state .closed-icon { width: 9px; height: 9px; border-radius: 50%; background: #ce4843; box-shadow: 0 0 0 3px #f7d8d6; }
+    .menu-list { padding-top: 6px; }
     @media (max-width: 850px) {
       main { padding: 28px 20px 44px; }
       .overview { grid-template-columns: 1fr; }
@@ -145,6 +159,7 @@
       .macro-card { min-height: 150px; }
       .content-grid { grid-template-columns: 1fr; }
       .menu-list { max-height: 460px; }
+      .hall-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     @media (max-width: 600px) {
       html, body { width: 100%; overflow-x: clip; }
@@ -159,6 +174,11 @@
       .date-wrap input { width: min(52vw, 170px); min-width: 0; min-height: 40px; text-align: right; }
       .overview { gap: 12px; margin-bottom: 14px; }
       .card { border-radius: 13px; }
+      .app-tabs { position: sticky; top: 0; z-index: 1; margin-bottom: 13px; }
+      .app-tab { min-height: 48px; font-size: 14px; }
+      .hall-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px 14px; }
+      .hall-tab { min-height: 46px; font-size: 12px; }
+      .hall-meal-status { min-height: 52px; flex-wrap: wrap; padding: 12px 14px 0; font-size: 14px; }
       .calorie-card { min-height: 150px; gap: 15px; padding: 17px; }
       .ring { flex: 0 0 100px; width: 100px; height: 100px; }
       .ring:before { width: 81px; height: 81px; }
@@ -287,44 +307,40 @@
       </article>
     </section>
 
-    <section class="content-grid">
-      <article class="card section-card">
+    <nav class="app-tabs" id="app-tabs" role="tablist" aria-label="App sections">
+      <button class="app-tab active" id="daily-tab" type="button" role="tab" aria-selected="true" aria-controls="daily-view" data-view="daily-view">Daily log</button>
+      <button class="app-tab" id="menus-tab" type="button" role="tab" aria-selected="false" aria-controls="live-menus-view" data-view="live-menus-view">Live menus</button>
+    </nav>
+
+    <section class="tab-panel" id="daily-view" role="tabpanel" aria-labelledby="daily-tab">
+      <article class="card section-card log-card">
         <div class="section-head">
-          <div><h2 class="section-title">Campus menu</h2><p class="section-subtitle" id="menu-subtitle">Browse what's on your plate today.</p></div>
+          <div><h2 class="section-title">Today's log</h2><p class="section-subtitle" id="log-subtitle">Your meals, added as you go.</p></div>
+          <span class="tag" id="log-count">0 items</span>
+        </div>
+        <div class="log-body" id="log-body"></div>
+      </article>
+    </section>
+
+    <section class="tab-panel" id="live-menus-view" role="tabpanel" aria-labelledby="menus-tab" hidden>
+      <article class="card section-card live-menu-card">
+        <div class="section-head">
+          <div><h2 class="section-title">Live menus</h2><p class="section-subtitle" id="menu-subtitle">Today's menu for each dining hall.</p></div>
           <div class="menu-actions">
             <button class="sync-button" id="sync-button" type="button">↻ <span>Refresh menu</span></button>
             <button class="sync-button custom-trigger" id="custom-toggle" type="button" aria-expanded="false">+ <span>Add custom item</span></button>
-            <a class="sync-button" href="https://dining.umich.edu/menus-locations/dining-halls/" target="_blank" rel="noopener noreferrer" id="official-menu-button">↗ <span>Live menu</span></a>
+            <a class="sync-button" href="https://dining.umich.edu/menus-locations/dining-halls/" target="_blank" rel="noopener noreferrer" id="official-menu-button">↗ <span>Official menu</span></a>
           </div>
         </div>
-        <div class="controls">
-          <input class="field" id="search-input" type="search" placeholder="Search menu items..." aria-label="Search menu items">
-          <select class="field" id="hall-select" aria-label="Filter by dining hall">
-            <option value="all">All dining halls</option>
-            <option value="Bursley">Bursley</option>
-            <option value="East Quad">East Quad</option>
-            <option value="Markley">Markley</option>
-            <option value="Mosher-Jordan">Mosher-Jordan</option>
-            <option value="North Quad">North Quad</option>
-            <option value="South Quad">South Quad</option>
-            <option value="Twigs at Oxford">Twigs at Oxford</option>
-            <option value="Wolverine Village">Wolverine Village</option>
-          </select>
-        </div>
-        <div class="filter-row" id="category-filters" aria-label="Filter by meal type">
-          <button class="filter active" data-category="All" type="button">All items</button>
-          <button class="filter" data-category="Breakfast" type="button">Breakfast</button>
-          <button class="filter" data-category="Lunch" type="button">Lunch</button>
-          <button class="filter" data-category="Dinner" type="button">Dinner</button>
-          <button class="filter" data-category="Sides" type="button">Sides</button>
-        </div>
-        <div class="source-note"><span>i</span><span>Live menu and nutrition load from U-M's official dining pages when this app is opened through the local server. Sample entries are shown if live data is unavailable. Menu offerings can change; verify details at the <a href="https://dining.umich.edu/menus-locations/dining-halls/" target="_blank" rel="noopener noreferrer">official U-M menu ↗</a>.</span></div>
+        <div class="hall-tabs" id="hall-tabs" role="tablist" aria-label="Dining halls"></div>
+        <div class="hall-meal-status" id="hall-meal-status" aria-live="polite"></div>
+        <div class="source-note"><span>i</span><span>Menu items and nutrition come from U-M's published dining information. Menu offerings can change; verify details at the <a href="https://dining.umich.edu/menus-locations/dining-halls/" target="_blank" rel="noopener noreferrer">official U-M menu ↗</a>.</span></div>
         <div class="status" id="menu-status" role="status" aria-live="polite"></div>
         <form class="custom-form" id="custom-form" hidden>
           <div class="custom-form-title">Add a menu item with its listed nutrition</div>
           <div class="custom-fields">
             <label class="custom-name">Item name<input class="field" name="name" type="text" maxlength="80" placeholder="e.g. Grilled chicken bowl" required></label>
-            <label>Dining hall<select class="field" name="hall"><option>Bursley</option><option>East Quad</option><option>Markley</option><option>Mosher-Jordan</option><option>North Quad</option><option>South Quad</option><option>Twigs at Oxford</option><option>Other U-M location</option></select></label>
+            <label>Dining hall<select class="field" name="hall"><option>Bursley</option><option>East Quad</option><option>Markley</option><option>Mosher-Jordan</option><option>North Quad</option><option>South Quad</option><option>Twigs at Oxford</option><option>Wolverine Village</option><option>Other U-M location</option></select></label>
             <label>Meal<select class="field" name="meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Sides</option></select></label>
             <label>Calories (kcal)<input class="field" name="calories" type="number" min="0" max="10000" step="1" placeholder="350" required></label>
             <label>Protein (g)<input class="field" name="protein" type="number" min="0" max="1000" step="0.1" placeholder="25" required></label>
@@ -334,14 +350,6 @@
           <div class="custom-form-footer"><button class="secondary-button" id="cancel-custom" type="button">Cancel</button><button class="primary-button" type="submit">Add to today's log</button></div>
         </form>
         <div class="menu-list" id="menu-list"></div>
-      </article>
-
-      <article class="card section-card">
-        <div class="section-head">
-          <div><h2 class="section-title">Today's log</h2><p class="section-subtitle" id="log-subtitle">Your meals, added as you go.</p></div>
-          <span class="tag" id="log-count">0 items</span>
-        </div>
-        <div class="log-body" id="log-body"></div>
       </article>
     </section>
 
@@ -365,9 +373,11 @@
         { id: "tofu-stir-fry", name: "Tofu Vegetable Stir-Fry", hall: "Twigs at Oxford", meal: "Dinner", category: "Dinner", calories: 390, protein: 22, carbs: 43, fat: 16 }
       ];
       const defaultGoals = { calories: 2000, protein: 100, carbs: 250, fat: 70 };
+      const diningHalls = ["Bursley", "East Quad", "Markley", "Mosher-Jordan", "North Quad", "South Quad", "Twigs at Oxford", "Wolverine Village"];
       const state = {
         menu: sampleMenu.map(item => ({ ...item, source: "sample" })),
-        category: "All",
+        selectedHall: diningHalls[0],
+        hallData: {},
         logs: loadJson("maizeMacros.logs", {}),
         goals: { ...defaultGoals, ...loadJson("maizeMacros.goals", {}) },
         date: localDateString(new Date())
@@ -435,13 +445,60 @@
         });
       }
       function renderMenu() {
-        const query = $("search-input").value.trim().toLowerCase();
-        const hall = $("hall-select").value;
-        const items = state.menu.filter(item =>
-          (state.category === "All" || item.category === state.category || item.meal === state.category) &&
-          (hall === "all" || item.hall === hall) &&
-          (!query || (item.name + " " + item.hall + " " + item.meal).toLowerCase().includes(query))
-        );
+        const hallInfo = state.hallData[state.date] && state.hallData[state.date][state.selectedHall];
+        const hasLiveData = Boolean(hallInfo && !hallInfo.error);
+        const timeParts = new Intl.DateTimeFormat("en-US", {
+          timeZone: "America/Detroit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hourCycle: "h23"
+        }).formatToParts(new Date());
+        const currentMinutes = Number(timeParts.find(part => part.type === "hour").value) * 60 +
+          Number(timeParts.find(part => part.type === "minute").value);
+        const activeHours = hasLiveData && Array.isArray(hallInfo.hours)
+          ? hallInfo.hours.find(hours => currentMinutes >= hours.start && currentMinutes < hours.end)
+          : null;
+        const fallbackMeal = currentMinutes >= 420 && currentMinutes < 630
+          ? "Breakfast"
+          : currentMinutes >= 630 && currentMinutes < 990
+            ? "Lunch"
+            : currentMinutes >= 990 && currentMinutes < 1260
+              ? "Dinner"
+              : null;
+        let meal = activeHours ? activeHours.meal : hasLiveData ? null : fallbackMeal;
+        if (hasLiveData && hallInfo.closed) {
+          $("hall-meal-status").innerHTML = `<span class="closed-state"><span class="closed-icon" aria-hidden="true"></span>${escapeHtml(state.selectedHall)} closed</span>`;
+          $("menu-list").innerHTML = "";
+          state.menu = [];
+          return;
+        }
+        if (hasLiveData && (!Array.isArray(hallInfo.hours) || hallInfo.hours.length === 0)) {
+          $("hall-meal-status").textContent = "Dining hours unavailable";
+          $("menu-list").innerHTML = `<div class="empty-search">U-M's current hours could not be read for this dining hall.</div>`;
+          return;
+        }
+        if (hasLiveData && !activeHours) {
+          $("hall-meal-status").innerHTML = `<span class="closed-state"><span class="closed-icon" aria-hidden="true"></span>${escapeHtml(state.selectedHall)} closed</span>`;
+          $("menu-list").innerHTML = "";
+          state.menu = [];
+          return;
+        }
+        if (!hasLiveData && !meal) {
+          $("hall-meal-status").textContent = "Live hours unavailable";
+          $("menu-list").innerHTML = `<div class="empty-search">Live hours are unavailable, so we can't confirm whether ${escapeHtml(state.selectedHall)} is open right now.</div>`;
+          state.menu = [];
+          return;
+        }
+        if (activeHours) {
+          $("hall-meal-status").innerHTML = `<span>${escapeHtml(state.selectedHall)}</span><span class="tag live">Open now</span><small>${escapeHtml(meal)} · ${escapeHtml(activeHours.display || "")}</small>`;
+          state.menu = hallInfo.items || [];
+        } else {
+          $("hall-meal-status").innerHTML = meal
+            ? `<span>${escapeHtml(state.selectedHall)}</span><span class="tag">Sample</span><small>${escapeHtml(meal)} · live hours unavailable</small>`
+            : `<span class="closed-state"><span class="closed-icon" aria-hidden="true"></span>${escapeHtml(state.selectedHall)} closed</span>`;
+          state.menu = sampleMenu.filter(item => item.hall === state.selectedHall && item.meal === meal).map(item => ({ ...item, source: "sample" }));
+        }
+        const items = state.menu.filter(item => item.meal === meal);
         $("menu-list").innerHTML = items.length ? items.map(item => `
           <div class="menu-item">
             <div>
@@ -450,17 +507,19 @@
               <div class="item-macros"><b>${Math.round(item.calories)} kcal</b><span>P ${Math.round(item.protein)}g</span><span>C ${Math.round(item.carbs)}g</span><span>F ${Math.round(item.fat)}g</span></div>
             </div>
             <button class="add-button" type="button" data-add="${escapeHtml(item.id)}" aria-label="Add ${escapeHtml(item.name)} to your log" title="Add to today's log">+</button>
-          </div>`).join("") : `<div class="empty-search">No menu items match. Try another search or dining hall.</div>`;
+          </div>`).join("") : `<div class="empty-search">No ${escapeHtml(meal.toLowerCase())} menu items with complete nutrition facts were found.</div>`;
+      }
+      function renderHallTabs() {
+        $("hall-tabs").innerHTML = diningHalls.map(hall => `
+          <button class="hall-tab${hall === state.selectedHall ? " active" : ""}" type="button" role="tab"
+            aria-selected="${hall === state.selectedHall}" aria-controls="menu-list"
+            data-hall="${escapeHtml(hall)}">${escapeHtml(hall)}</button>`).join("");
       }
       function renderLog() {
         const entries = currentEntries();
         const groupOrder = ["Breakfast", "Lunch", "Dinner", "Sides", "Other"];
         $("log-count").textContent = entries.length + (entries.length === 1 ? " item" : " items");
         $("log-subtitle").textContent = state.date === localDateString(new Date()) ? "Your meals, added as you go." : new Date(state.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
-        if (!entries.length) {
-          $("log-body").innerHTML = `<div class="log-empty"><span class="plate">◌</span>Your log is looking a little light.<br>Add something from the campus menu to get started.</div>`;
-          return;
-        }
         const groups = groupOrder.map(meal => [meal, entries.map((item, index) => ({ ...item, index })).filter(item => (item.meal || "Other") === meal)]).filter(([, group]) => group.length);
         const groupMarkup = groups.map(([meal, group]) => `
           <div class="meal-group">
@@ -471,7 +530,10 @@
             </div>`).join("")}
           </div>`).join("");
         const sum = totals(entries);
-        $("log-body").innerHTML = groupMarkup + `<div class="log-footer"><span>Total for the day</span><strong>${sum.calories.toLocaleString()} kcal</strong></div><div class="settings"><button class="text-button" id="settings-toggle" type="button">Edit daily goals</button></div><div class="settings-panel" id="settings-panel">
+        const logMarkup = entries.length
+          ? groupMarkup + `<div class="log-footer"><span>Total for the day</span><strong>${sum.calories.toLocaleString()} kcal</strong></div>`
+          : `<div class="log-empty"><span class="plate">◌</span>Your log is looking a little light.<br>Add something from the campus menu to get started.</div>`;
+        $("log-body").innerHTML = logMarkup + `<div class="settings"><button class="text-button" id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings-panel">Edit calorie &amp; macro targets</button></div><div class="settings-panel" id="settings-panel">
             <div class="settings-grid">
               <label>Calories (kcal)<input type="number" min="1" max="10000" id="goal-calories" value="${state.goals.calories}"></label>
               <label>Protein (g)<input type="number" min="1" max="1000" id="goal-protein" value="${state.goals.protein}"></label>
@@ -483,6 +545,7 @@
       }
       function render() {
         renderSummary();
+        renderHallTabs();
         renderMenu();
         renderLog();
       }
@@ -516,41 +579,64 @@
         status.textContent = message;
         status.className = "status show" + (isError ? " error" : "");
       }
-      async function loadLiveMenu(forceRefresh) {
+      function menuCacheFor(date) {
+        if (!state.hallData[date]) state.hallData[date] = {};
+        return state.hallData[date];
+      }
+      async function loadLiveMenu(forceRefresh, requestedHall) {
+        const hall = requestedHall || state.selectedHall;
+        const requestDate = state.date;
+        const cached = menuCacheFor(requestDate)[hall];
+        if (cached && !forceRefresh) {
+          renderMenu();
+          setMenuStatus(
+            cached.error || "Live menu and hours loaded from U-M.",
+            Boolean(cached.error)
+          );
+          return;
+        }
         const requestId = ++menuRequest;
         const button = $("sync-button");
         button.disabled = true;
         button.querySelector("span").textContent = "Loading...";
-        setMenuStatus("Loading live menu and nutrition from U-M...", false);
+        setMenuStatus("Loading " + hall + " menu and hours from U-M...", false);
         try {
           if (!["http:", "https:"].includes(location.protocol)) {
             throw new Error("Open the Vercel app URL or visit http://127.0.0.1:8000 on your computer to load live menu data.");
           }
           const params = new URLSearchParams({
-            date: state.date,
-            hall: $("hall-select").value,
+            date: requestDate,
+            hall,
             refresh: forceRefresh ? "1" : "0"
           });
           const response = await fetch("/api/menu?" + params.toString());
           const result = await response.json();
           if (!response.ok) throw new Error(result.error || "The menu service returned an error.");
-          if (!Array.isArray(result.items) || result.items.length === 0) {
-            throw new Error("No live items with complete nutrition facts were found for that date.");
-          }
+          const hallInfo = result.halls && result.halls[hall]
+            ? result.halls[hall]
+            : { items: result.items || [], hours: result.hours || [] };
+          hallInfo.warnings = Array.isArray(result.warnings) ? result.warnings : [];
+          menuCacheFor(requestDate)[hall] = hallInfo;
           if (requestId !== menuRequest) return;
-          state.menu = result.items.map(item => ({ ...item, source: "live" }));
+          if (hall !== state.selectedHall || requestDate !== state.date) return;
           const labelDate = new Date(result.date + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
-          $("menu-subtitle").textContent = "Live menu and nutrition · " + labelDate;
+          $("menu-subtitle").textContent = "U-M dining menu · " + labelDate;
           renderMenu();
           const warnings = Array.isArray(result.warnings) ? result.warnings : [];
           const note = warnings.length ? " Note: " + warnings.slice(0, 2).join(" ") : "";
-          setMenuStatus(result.items.length + " live items loaded from U-M dining pages." + note, false);
+          const message = hallInfo.closed
+            ? hall + " is closed on this date."
+            : warnings.length
+              ? warnings.join(" ")
+              : "Live menu and hours loaded from U-M." + note;
+          setMenuStatus(message, warnings.length > 0);
         } catch (error) {
           if (requestId !== menuRequest) return;
           const message = error && error.message ? error.message : "Could not load live menu data.";
-          state.menu = sampleMenu.map(item => ({ ...item, source: "sample" }));
+          menuCacheFor(requestDate)[hall] = { items: [], hours: [], error: message };
+          if (hall !== state.selectedHall || requestDate !== state.date) return;
           renderMenu();
-          setMenuStatus(message + " Showing sample foods instead; try Refresh menu again later.", true);
+          setMenuStatus(message + " Showing clearly labeled sample foods when available.", true);
         } finally {
           if (requestId === menuRequest) {
             button.disabled = false;
@@ -588,12 +674,30 @@
         render();
         showToast(item.name + " added to your log");
       }
-      $("category-filters").addEventListener("click", event => {
-        const button = event.target.closest("[data-category]");
+      $("app-tabs").addEventListener("click", event => {
+        const button = event.target.closest("[data-view]");
         if (!button) return;
-        state.category = button.dataset.category;
-        document.querySelectorAll(".filter").forEach(filter => filter.classList.toggle("active", filter === button));
-        renderMenu();
+        document.querySelectorAll(".app-tab").forEach(tab => {
+          const active = tab === button;
+          tab.classList.toggle("active", active);
+          tab.setAttribute("aria-selected", String(active));
+        });
+        document.querySelectorAll(".tab-panel").forEach(panel => {
+          panel.hidden = panel.id !== button.dataset.view;
+        });
+        if (button.dataset.view === "live-menus-view") loadLiveMenu(false);
+      });
+      $("hall-tabs").addEventListener("click", event => {
+        const button = event.target.closest("[data-hall]");
+        if (!button) return;
+        state.selectedHall = button.dataset.hall;
+        renderHallTabs();
+        const cached = menuCacheFor(state.date)[state.selectedHall];
+        if (cached) {
+          renderMenu();
+        } else {
+          loadLiveMenu(false, state.selectedHall);
+        }
       });
       $("menu-list").addEventListener("click", event => {
         const button = event.target.closest("[data-add]");
@@ -603,9 +707,12 @@
         const remove = event.target.closest("[data-remove]");
         if (remove) { removeItem(Number(remove.dataset.remove)); return; }
         if (event.target.closest("#settings-toggle")) {
-          $("settings-panel").classList.toggle("open");
+          const panel = $("settings-panel");
+          const isOpen = panel.classList.toggle("open");
+          $("settings-toggle").setAttribute("aria-expanded", String(isOpen));
         } else if (event.target.closest("#cancel-goals")) {
           $("settings-panel").classList.remove("open");
+          $("settings-toggle").setAttribute("aria-expanded", "false");
         } else if (event.target.closest("#save-goals")) {
           const values = {
             calories: Number($("goal-calories").value),
@@ -623,23 +730,22 @@
           showToast("Daily goals updated");
         }
       });
-      $("search-input").addEventListener("input", renderMenu);
-      $("hall-select").addEventListener("change", () => {
-        renderMenu();
-        loadLiveMenu(false);
-      });
       dateInput.addEventListener("change", () => {
         if (!dateInput.value) return;
         state.date = dateInput.value;
         render();
-        loadLiveMenu(false);
+        state.hallData[state.date] = {};
+        loadLiveMenu(false, state.selectedHall);
       });
       $("sync-button").addEventListener("click", () => loadLiveMenu(true));
       $("custom-toggle").addEventListener("click", () => {
         const form = $("custom-form");
         form.hidden = !form.hidden;
         $("custom-toggle").setAttribute("aria-expanded", String(!form.hidden));
-        if (!form.hidden) form.querySelector('[name="name"]').focus();
+        if (!form.hidden) {
+          form.querySelector('[name="hall"]').value = state.selectedHall;
+          form.querySelector('[name="name"]').focus();
+        }
       });
       $("cancel-custom").addEventListener("click", () => {
         $("custom-form").reset();
@@ -649,6 +755,7 @@
       $("custom-form").addEventListener("submit", addCustomItem);
       render();
       loadLiveMenu(false);
+      window.setInterval(renderMenu, 60000);
     })();
   </script>
 </body>
