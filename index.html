@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#00274c">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -27,7 +27,7 @@
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
     * { box-sizing: border-box; }
-    html, body { overscroll-behavior: none; }
+    html, body { overflow-x: hidden; overscroll-behavior: none; touch-action: pan-y; }
     body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--canvas); }
     button, input, select { font: inherit; }
     button, a, input, select, textarea, summary, [role="button"], [role="tab"] {
@@ -104,7 +104,7 @@
     .food-lookup-status { display: none; margin-top: 10px; padding: 9px 10px; border-radius: 7px; background: #eaf3fb; color: #315a78; font-size: 10px; line-height: 1.45; overflow-wrap: anywhere; }
     .food-lookup-status.show { display: block; }
     .food-lookup-status.error { background: #fff0ef; color: #944941; }
-    .food-search-results { display: grid; gap: 6px; max-height: 260px; overflow-y: auto; margin-top: 10px; }
+    .food-search-results { display: grid; gap: 6px; max-height: 260px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; margin-top: 10px; }
     .food-search-results[hidden] { display: none; }
     .food-result { display: grid; gap: 3px; width: 100%; padding: 9px 10px; border: 1px solid #dce7f1; border-radius: 7px; background: #fff; color: var(--ink); text-align: left; }
     .food-result:hover { border-color: var(--blue); background: #f8fbff; }
@@ -114,7 +114,7 @@
     .food-result-heading strong { min-width: 0; }
     .food-source-badge { flex: 0 0 auto; padding: 3px 7px; border-radius: 999px; background: #e8f3fb; color: #245c81; font-size: 9px; font-weight: 800; letter-spacing: .2px; }
     .food-source-badge.brand { background: #fff3c4; color: #765900; }
-    .barcode-scanner-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; padding: max(12px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: none; -webkit-overflow-scrolling: touch; background: rgba(3, 15, 27, .96); color: #fff; }
+    .barcode-scanner-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; padding: max(12px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: rgba(3, 15, 27, .96); color: #fff; }
     .barcode-scanner-overlay[hidden] { display: none; }
     .scanner-topbar { display: flex; align-items: center; justify-content: space-between; width: min(100%, 520px); min-height: 52px; }
     .scanner-topbar h2 { margin: 0; font-size: 18px; font-weight: 760; }
@@ -124,7 +124,7 @@
     #barcode-reader { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; background: #071b2b; }
     #barcode-reader video { width: 100% !important; height: 100% !important; object-fit: cover; }
     #barcode-reader__scan_region { width: 100% !important; height: 100% !important; min-height: 0; }
-    .scanner-guide { position: absolute; z-index: 3; top: 50%; left: 50%; width: min(250px, calc(100% - 32px)); height: 150px; transform: translate(-50%, -50%); border: 2px solid rgba(255,203,5,.9); border-radius: 10px; box-shadow: 0 0 0 999px rgba(3,15,27,.12); pointer-events: none; }
+    .scanner-guide { position: absolute; z-index: 3; top: 50%; left: 50%; width: min(300px, calc(100% - 32px)); height: 120px; transform: translate(-50%, -50%); border: 2px solid rgba(255,203,5,.9); border-radius: 10px; box-shadow: 0 0 0 999px rgba(3,15,27,.12); pointer-events: none; }
     .scanner-feedback { position: absolute; z-index: 4; inset: 0; display: grid; place-items: center; padding: 22px; background: rgba(7,27,43,.9); color: #fff; font-size: 14px; line-height: 1.5; text-align: center; overflow-wrap: anywhere; }
     .scanner-feedback[hidden] { display: none; }
     .scanner-feedback.error { background: rgba(48,20,22,.94); color: #ffe3df; }
@@ -133,9 +133,18 @@
     .scanner-manual-form .field { min-height: 46px; font-size: 14px; }
     .scanner-manual-form .primary-button { min-width: 84px; padding: 10px 12px; font-size: 12px; }
     .scanner-manual-note { width: min(88vw, 340px); margin: 8px 0 0; color: #b7c5d3; font-size: 11px; line-height: 1.4; }
+    .scanner-diagnostics { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: min(88vw, 340px); margin-top: 10px; color: #aebdcb; font-size: 9px; }
+    .scanner-diagnostics span { min-width: 0; overflow-wrap: anywhere; }
+    .scanner-retry { flex: 0 0 auto; padding: 6px 8px; border: 1px solid rgba(255,255,255,.2); border-radius: 7px; background: rgba(255,255,255,.08); color: #e6edf4; font-size: 9px; }
+    .scanner-retry:disabled { opacity: .5; }
+    .custom-barcode-field { grid-column: span 2; }
+    .custom-barcode-field[hidden] { display: none; }
+    .custom-barcode-message { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 11px; padding: 9px 10px; border-radius: 7px; background: #fff3d4; color: #735507; font-size: 10px; line-height: 1.45; }
+    .custom-barcode-message[hidden] { display: none; }
+    .custom-barcode-message .text-button { flex: 0 0 auto; padding: 5px 0; color: #315a78; }
     html.scanner-open { overflow: hidden; }
     body.scanner-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; }
-    .micronutrient-overlay { position: fixed; inset: 0; z-index: 950; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; overscroll-behavior: none; background: rgba(3,15,27,.56); }
+    .micronutrient-overlay { position: fixed; inset: 0; z-index: 950; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; overscroll-behavior: contain; background: rgba(3,15,27,.56); }
     .micronutrient-overlay[hidden] { display: none; }
     .micronutrient-overlay:not([hidden]) { animation: micronutrient-backdrop-in .22s ease-out both; }
     .micronutrient-overlay.closing { animation: micronutrient-backdrop-out .2s ease-in both; }
@@ -147,7 +156,7 @@
     .micronutrient-header p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
     .micronutrient-close { display: grid; flex: 0 0 42px; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 12px; background: #edf3f8; color: var(--navy); font-size: 24px; }
     .micronutrient-note { flex: 0 0 auto; margin: 11px 0 5px; color: #7a8794; font-size: 10px; line-height: 1.45; }
-    .micronutrient-content { min-height: 0; overflow-y: auto; overscroll-behavior: none; -webkit-overflow-scrolling: touch; padding: 0 2px 6px; }
+    .micronutrient-content { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 2px 6px; }
     .micronutrient-group { padding-top: 12px; }
     .micronutrient-group h3 { margin: 0 0 10px; color: var(--navy); font-size: 13px; }
     .micronutrient-item { margin-bottom: 12px; }
@@ -173,7 +182,7 @@
     .controls { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(145px, 1.1fr); gap: 9px; padding: 14px 20px 11px; }
     .field { width: 100%; min-width: 0; padding: 10px 11px; border: 1px solid var(--line); border-radius: 8px; outline: none; background: #fff; color: var(--ink); font-size: 11px; }
     .field:focus { border-color: #77a8ce; box-shadow: 0 0 0 3px rgba(28, 91, 145, .09); }
-    .filter-row { display: flex; gap: 7px; overflow-x: auto; padding: 0 20px 13px; scrollbar-width: thin; }
+    .filter-row { display: flex; gap: 7px; overflow-x: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; padding: 0 20px 13px; scrollbar-width: thin; }
     .filter { flex: 0 0 auto; padding: 7px 10px; border: 1px solid var(--line); border-radius: 20px; background: #fff; color: var(--muted); font-size: 10px; font-weight: 650; }
     .filter.active { border-color: var(--navy); background: var(--navy); color: #fff; }
     .source-note { display: flex; gap: 8px; align-items: flex-start; margin: 0 20px 12px; padding: 10px 11px; border-radius: 8px; background: #fff8df; color: #745a11; font-size: 10px; line-height: 1.5; }
@@ -181,7 +190,7 @@
     .status { display: none; margin: 0 20px 11px; padding: 9px 11px; border-radius: 8px; background: #eff6fb; color: #315a78; font-size: 10px; line-height: 1.45; }
     .status.show { display: block; }
     .status.error { background: #fff0ef; color: #944941; }
-    .menu-list { max-height: 590px; overflow: auto; padding: 0 20px 15px; }
+    .menu-list { max-height: 590px; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 20px 15px; }
     .menu-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 13px 0; border-top: 1px solid #f0f2f5; }
     .item-title { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: var(--ink); font-size: 12px; font-weight: 730; }
     .item-detail { margin-top: 5px; color: var(--muted); font-size: 10px; }
@@ -256,7 +265,7 @@
     .selected-nutrient strong { display: block; color: var(--navy); font-size: 16px; }
     .selected-nutrient span { color: var(--muted); font-size: 10px; }
     .selected-food-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 0 18px 18px; }
-    .food-search-screen { position: fixed; inset: 0; z-index: 20; overflow-y: auto; overscroll-behavior: none; -webkit-overflow-scrolling: touch; padding: max(12px, env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom)); background: var(--canvas); }
+    .food-search-screen { position: fixed; inset: 0; z-index: 20; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: max(12px, env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom)); background: var(--canvas); }
     .food-search-screen[hidden] { display: none; }
     body.food-search-open { overflow: hidden; }
     .food-search-container { width: 100%; max-width: 760px; margin: 0 auto; }
@@ -296,7 +305,7 @@
       .hall-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     @media (max-width: 600px) {
-      html, body { width: 100%; overflow-x: clip; }
+      html, body { width: 100%; overflow-x: hidden; }
       .topbar { min-height: calc(64px + env(safe-area-inset-top)); padding: calc(12px + env(safe-area-inset-top)) 16px 12px; }
       .brand { gap: 9px; font-size: 16px; }
       .brand-mark, .brand-mark svg { width: 38px; height: 38px; }
@@ -507,6 +516,7 @@
             <div class="custom-fields">
               <label class="custom-name">Item name<input class="field" name="name" type="text" maxlength="80" placeholder="e.g. Grilled chicken bowl" required></label>
               <label class="custom-serving">Serving size<input class="field" name="servingSize" type="text" maxlength="60" placeholder="e.g. 1 cup or 100 g"></label>
+              <label class="custom-barcode-field" id="custom-barcode-field" hidden>Barcode<input class="field" name="barcode" type="text" maxlength="120" autocomplete="off"></label>
               <label>Servings<input class="field" name="servings" type="number" min="0.1" max="100" step="0.1" value="1" required><small class="serving-help">Scales nutrition values</small></label>
               <label>Dining hall<select class="field" name="hall"><option>Bursley</option><option>East Quad</option><option>Markley</option><option>Mosher-Jordan</option><option>North Quad</option><option>South Quad</option><option>Twigs at Oxford</option><option>Wolverine Village</option><option>Other U-M location</option></select></label>
               <label>Meal<select class="field" name="meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Sides</option></select></label>
@@ -514,6 +524,10 @@
               <label>Protein (g)<input class="field" name="protein" type="number" min="0" max="1000" step="0.1" placeholder="25" required></label>
               <label>Carbs (g)<input class="field" name="carbs" type="number" min="0" max="1000" step="0.1" placeholder="40" required></label>
               <label>Fat (g)<input class="field" name="fat" type="number" min="0" max="1000" step="0.1" placeholder="12" required></label>
+            </div>
+            <div class="custom-barcode-message" id="custom-barcode-message" role="status" hidden>
+              <span id="custom-barcode-message-text"></span>
+              <button class="text-button" id="custom-barcode-search" type="button">Search USDA</button>
             </div>
             <div class="custom-form-footer"><button class="secondary-button" id="cancel-custom" type="button">Cancel</button><button class="primary-button" type="submit">Add to today's log</button></div>
           </form>
@@ -622,6 +636,7 @@
         <div class="scanner-feedback" id="scanner-feedback" role="alert" aria-live="assertive">Starting camera...</div>
       </div>
       <p class="scanner-instruction">Point camera at a food barcode</p>
+      <div class="scanner-diagnostics"><span id="scanner-last-code">Awaiting barcode...</span><button class="scanner-retry" id="scanner-retry" type="button">Retry / Switch Camera</button></div>
       <form class="scanner-manual-form" id="manual-barcode-form">
         <input class="field" id="manual-barcode" type="text" maxlength="120" autocomplete="off" placeholder="Enter barcode or QR text" aria-label="Enter barcode or QR code manually">
         <button class="primary-button" id="submit-manual-barcode" type="submit">Look up</button>
@@ -712,13 +727,16 @@
       let foodSearchRequest = 0;
       let foodSearchTimer = null;
       let selectedFood = null;
+      let customEntryMicros = null;
       let qrLibraryPromise = null;
       let barcodeScanner = null;
       let scannerStarting = false;
       let scannerStartPromise = null;
       let scannerVideoObserver = null;
       let scannerRequest = 0;
-      let barcodeHandled = false;
+      let isHandlingScan = false;
+      let lastDecodedRaw = "";
+      let scannerFacingMode = "environment";
       let scannerHistoryEntry = false;
       let scannerScrollLocked = false;
       let scannerScrollY = 0;
@@ -896,14 +914,23 @@
         return error instanceof Error ? error.message : String(error);
       }
       function loadHtml5Qrcode() {
-        if (window.Html5Qrcode) return Promise.resolve(window.Html5Qrcode);
+        const getScannerLibrary = () => window.Html5Qrcode && window.Html5QrcodeSupportedFormats
+          ? {
+            Html5Qrcode: window.Html5Qrcode,
+            Html5QrcodeSupportedFormats: window.Html5QrcodeSupportedFormats
+          }
+          : null;
+        const loadedLibrary = getScannerLibrary();
+        if (loadedLibrary) return Promise.resolve(loadedLibrary);
         if (!qrLibraryPromise) {
           qrLibraryPromise = new Promise((resolve, reject) => {
             const script = document.createElement("script");
             script.src = "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js";
-            script.onload = () => window.Html5Qrcode
-              ? resolve(window.Html5Qrcode)
-              : reject(new Error("The barcode scanner library did not initialize."));
+            script.onload = () => {
+              const library = getScannerLibrary();
+              if (library) resolve(library);
+              else reject(new Error("The barcode scanner library did not initialize."));
+            };
             script.onerror = () => {
               script.remove();
               reject(new Error("Could not load the barcode scanner library. Check your internet connection and try again."));
@@ -1172,43 +1199,138 @@
         render();
         showToast(item.name + " added to your log");
       }
+      function barcodeLookupCandidates(rawCode) {
+        const code = String(rawCode).trim();
+        const candidates = [code];
+        if (/^\d{12}$/.test(code)) candidates.push("0" + code);
+        else if (/^0\d{12}$/.test(code)) candidates.push(code.slice(1));
+        return [...new Set(candidates)];
+      }
+      async function findOpenFoodFactsProduct(rawCode) {
+        let lastError = null;
+        for (const code of barcodeLookupCandidates(rawCode)) {
+          for (const version of ["v2", "v0"]) {
+            try {
+              const response = await fetch(
+                `https://world.openfoodfacts.org/api/${version}/product/${encodeURIComponent(code)}.json`,
+                { headers: { Accept: "application/json" } }
+              );
+              if (!response.ok) {
+                if (response.status !== 404) lastError = new Error(`Open Food Facts ${version} returned HTTP ${response.status}.`);
+                continue;
+              }
+              const result = await response.json();
+              if (result && result.status === 1 && result.product) {
+                return { product: { ...result.product, code: result.product.code || code }, error: null };
+              }
+            } catch (error) {
+              lastError = error;
+            }
+          }
+        }
+        return { product: null, error: lastError };
+      }
+      function partialBarcodeNutrition(product) {
+        const nutriments = product && product.nutriments;
+        if (!nutriments || typeof nutriments !== "object") return null;
+        const suffix = ["energy-kcal_serving", "proteins_serving", "carbohydrates_serving", "fat_serving"]
+          .some(key => readNutrient(nutriments, [key]) !== null)
+          ? "serving"
+          : "100g";
+        let calories = readNutrient(nutriments, ["energy-kcal_" + suffix]);
+        if (calories === null) {
+          const kilojoules = readNutrient(nutriments, ["energy-kj_" + suffix]);
+          if (kilojoules !== null) calories = kilojoules / 4.184;
+        }
+        return {
+          servingSize: suffix === "serving" ? String(product.serving_size || "1 serving") : "100 g",
+          calories,
+          protein: readNutrient(nutriments, ["proteins_" + suffix]),
+          carbs: readNutrient(nutriments, ["carbohydrates_" + suffix]),
+          fat: readNutrient(nutriments, ["fat_" + suffix]),
+          micros: micronutrientsFromOpenFoodFacts(
+            nutriments,
+            suffix,
+            suffix === "serving" ? foodServingGrams(product) : null
+          )
+        };
+      }
+      async function openBarcodeCustomEntry(code, product, message) {
+        if (!await activateAppTab($("daily-tab"))) return;
+        const form = $("custom-form");
+        form.reset();
+        clearServingBases();
+        $("custom-barcode-field").hidden = false;
+        $("custom-barcode-message").hidden = false;
+        $("custom-barcode-message-text").textContent = message;
+        form.elements.namedItem("barcode").value = code;
+        form.elements.namedItem("name").value = getFoodName(product) || "Barcode " + code;
+        const partial = partialBarcodeNutrition(product);
+        customEntryMicros = partial ? normalizeMicronutrients(partial.micros) : emptyMicronutrients();
+        if (partial) {
+          form.elements.namedItem("servingSize").value = partial.servingSize;
+          nutritionFieldNames.forEach(name => {
+            const field = form.elements.namedItem(name);
+            const value = partial[name];
+            if (value === null || !Number.isFinite(value)) {
+              field.value = "";
+              delete field.dataset.perServing;
+            } else {
+              field.value = formatNutritionValue(name, value);
+              field.dataset.perServing = String(value);
+            }
+          });
+        }
+        form.hidden = false;
+        $("custom-toggle").setAttribute("aria-expanded", "true");
+        form.elements.namedItem("calories").focus();
+      }
       async function lookupBarcode(rawCode) {
         const barcode = String(rawCode).trim();
         if (!barcode) {
           setFoodLookupStatus("The scanner did not return a barcode or QR code.", true);
           return;
         }
-        setFoodLookupStatus("Looking up code " + barcode + "...");
-        try {
-          const response = await fetch("https://world.openfoodfacts.org/api/v0/product/" + encodeURIComponent(barcode) + ".json", {
-            headers: { Accept: "application/json" }
-          });
-          if (!response.ok) throw new Error("Food database request failed (" + response.status + ").");
-          const result = await response.json();
-          if (result.status !== 1 || !result.product) {
-            throw new Error("No Open Food Facts product was found for this code.");
-          }
-          selectFood(result.product);
-        } catch (error) {
-          setFoodLookupStatus("Barcode lookup failed: " + getErrorMessage(error), true);
-          console.error("Open Food Facts barcode lookup failed:", error);
+        setFoodLookupStatus("Looking up barcode...");
+        const result = await findOpenFoodFactsProduct(barcode);
+        if (result.product && selectFood(result.product)) return;
+        if (result.error) {
+          console.error("Open Food Facts barcode lookup failed:", result.error);
         }
+        const message = result.product
+          ? "Product found, but nutrition is incomplete—enter macros or search USDA."
+          : result.error
+            ? "Barcode lookup unavailable—enter macros or search USDA."
+            : "Barcode not found—enter macros or search USDA";
+        await openBarcodeCustomEntry(barcode, result.product, message);
       }
       async function handleBarcodeDetected(decodedText) {
         const stopped = await stopBarcodeScanner();
-        if (stopped) await lookupBarcode(decodedText);
+        if (!stopped) {
+          isHandlingScan = false;
+          return;
+        }
+        await lookupBarcode(decodedText);
       }
-      async function startBarcodeScanner() {
+      async function startBarcodeScanner(preserveFacingMode) {
         if (scannerStarting || barcodeScanner) return;
+        if (!preserveFacingMode) {
+          scannerFacingMode = "environment";
+          lastDecodedRaw = "";
+          $("scanner-last-code").textContent = "Awaiting barcode...";
+        }
         const requestId = ++scannerRequest;
         scannerStarting = true;
-        barcodeHandled = false;
+        isHandlingScan = false;
         const overlay = $("barcode-scanner");
         overlay.hidden = false;
         lockScannerBackground();
-        history.pushState({ barcodeScannerOpen: true }, "", location.href);
-        scannerHistoryEntry = true;
+        if (!scannerHistoryEntry) {
+          history.pushState({ barcodeScannerOpen: true }, "", location.href);
+          scannerHistoryEntry = true;
+        }
         $("new-entry-scan").disabled = true;
+        $("scanner-retry").disabled = true;
         $("barcode-reader").replaceChildren();
         $("manual-barcode").value = "";
         setScannerFeedback("Loading barcode scanner...");
@@ -1216,26 +1338,54 @@
         const startPromise = (async () => {
           try {
             await waitForScannerLayout();
-            const Html5Qrcode = await loadHtml5Qrcode();
+            const {
+              Html5Qrcode,
+              Html5QrcodeSupportedFormats: formats
+            } = await loadHtml5Qrcode();
             if (requestId !== scannerRequest) return;
-            const formats = window.Html5QrcodeSupportedFormats;
             if (!formats) throw new Error("The scanner does not expose supported barcode formats.");
-            const formatsToSupport = [
-              formats.QR_CODE, formats.EAN_13, formats.EAN_8, formats.UPC_A, formats.UPC_E
-            ].filter(format => format !== undefined);
-            if (!formatsToSupport.length) throw new Error("UPC, EAN, and QR scanning are unavailable.");
-            scanner = new Html5Qrcode("barcode-reader", { formatsToSupport, verbose: false });
+            const requiredFormats = [
+              formats.EAN_13,
+              formats.EAN_8,
+              formats.UPC_A,
+              formats.UPC_E,
+              formats.QR_CODE
+            ];
+            if (requiredFormats.some(format => format === undefined)) {
+              throw new Error("The scanner does not expose all required UPC, EAN, and QR formats.");
+            }
+            // Version 2.3.8 assigns CODE_128 value 5 even when its global omits the name.
+            const code128Format = formats.CODE_128 === undefined ? 5 : formats.CODE_128;
+            const formatsToSupport = [...requiredFormats.slice(0, 4), code128Format, requiredFormats[4]];
+            scanner = new Html5Qrcode("barcode-reader", {
+              formatsToSupport,
+              verbose: false,
+              experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+            });
             barcodeScanner = scanner;
-            setScannerFeedback("Starting your rear camera. Allow camera access when prompted...");
+            setScannerFeedback("Starting your " + (scannerFacingMode === "environment" ? "rear" : "front") + " camera. Allow camera access when prompted...");
             await waitForScannerLayout();
             observeScannerVideo();
             await scanner.start(
-              { facingMode: "environment" },
-              { fps: 10, qrbox: { width: 250, height: 150 } },
+              { facingMode: scannerFacingMode },
+              {
+                fps: 10,
+                qrbox: viewfinderWidth => ({
+                  width: Math.min(300, Math.floor(viewfinderWidth * 0.9)),
+                  height: 120
+                }),
+                videoConstraints: {
+                  width: { ideal: 1280 },
+                  height: { ideal: 720 },
+                  facingMode: scannerFacingMode
+                }
+              },
               decodedText => {
-                if (barcodeHandled) return;
-                barcodeHandled = true;
-                void handleBarcodeDetected(decodedText);
+                if (isHandlingScan) return;
+                isHandlingScan = true;
+                lastDecodedRaw = String(decodedText);
+                $("scanner-last-code").textContent = "Decoded: " + lastDecodedRaw;
+                void handleBarcodeDetected(lastDecodedRaw);
               }
             );
             prepareScannerVideo();
@@ -1270,8 +1420,19 @@
           if (requestId === scannerRequest) {
             scannerStarting = false;
             $("new-entry-scan").disabled = false;
+            $("scanner-retry").disabled = false;
           }
         }
+      }
+      async function retryBarcodeScanner() {
+        if (scannerStarting || isHandlingScan) return;
+        scannerFacingMode = scannerFacingMode === "environment" ? "user" : "environment";
+        const scanner = barcodeScanner;
+        scannerRequest++;
+        if (scanner && !await stopAndClearScanner(scanner)) return;
+        isHandlingScan = false;
+        setScannerFeedback("Restarting with the " + (scannerFacingMode === "environment" ? "rear" : "front") + " camera...");
+        await startBarcodeScanner(true);
       }
       async function stopBarcodeScanner(fromPopState) {
         const scanner = barcodeScanner;
@@ -1311,7 +1472,12 @@
           $("manual-barcode").focus();
           return;
         }
-        if (!await stopBarcodeScanner()) return;
+        if (isHandlingScan) return;
+        isHandlingScan = true;
+        if (!await stopBarcodeScanner()) {
+          isHandlingScan = false;
+          return;
+        }
         await lookupBarcode(barcode);
       }
       function currentEntries() {
@@ -1689,6 +1855,7 @@
         const meal = String(values.get("meal"));
         const servings = Number(values.get("servings"));
         const servingDescription = String(values.get("servingSize")).trim();
+        const barcode = String(values.get("barcode") || "").trim();
         const item = {
           id: "custom-" + Date.now(),
           name: String(values.get("name")).trim(),
@@ -1702,9 +1869,10 @@
           protein: Number(values.get("protein")),
           carbs: Number(values.get("carbs")),
           fat: Number(values.get("fat")),
-          micros: emptyMicronutrients(),
+          micros: scaleMicronutrients(customEntryMicros, servings),
           source: "custom"
         };
+        if (barcode) item.barcode = barcode;
         if (!item.name || !Number.isFinite(servings) || servings <= 0 ||
           [item.calories, item.protein, item.carbs, item.fat].some(value => !Number.isFinite(value) || value < 0)) {
           showToast("Enter a name and valid nutrition values.");
@@ -1714,15 +1882,17 @@
         persist();
         form.reset();
         clearServingBases();
+        $("custom-barcode-field").hidden = true;
+        $("custom-barcode-message").hidden = true;
+        customEntryMicros = null;
         form.hidden = true;
         $("custom-toggle").setAttribute("aria-expanded", "false");
         render();
         showToast(item.name + " added to your log");
       }
-      $("app-tabs").addEventListener("click", async event => {
-        const button = event.target.closest("[data-view]");
-        if (!button) return;
-        if (button.dataset.view !== "new-entry-view" && !await stopBarcodeScanner()) return;
+      async function activateAppTab(button) {
+        if (!button) return false;
+        if (button.dataset.view !== "new-entry-view" && !await stopBarcodeScanner()) return false;
         document.querySelectorAll(".app-tab").forEach(tab => {
           const active = tab === button;
           tab.classList.toggle("active", active);
@@ -1732,6 +1902,12 @@
           panel.hidden = panel.id !== button.dataset.view;
         });
         if (button.dataset.view === "live-menus-view") loadLiveMenu(false);
+        return true;
+      }
+      $("app-tabs").addEventListener("click", async event => {
+        const button = event.target.closest("[data-view]");
+        if (!button) return;
+        await activateAppTab(button);
       });
       function selectHall(event) {
         const button = event.target.closest("[data-hall]");
@@ -1813,6 +1989,9 @@
       $("cancel-custom").addEventListener("click", () => {
         $("custom-form").reset();
         clearServingBases();
+        $("custom-barcode-field").hidden = true;
+        $("custom-barcode-message").hidden = true;
+        customEntryMicros = null;
         $("custom-form").hidden = true;
         $("custom-toggle").setAttribute("aria-expanded", "false");
       });
@@ -1820,9 +1999,36 @@
         if (event.target.name === "servings") applyServingCount();
         else trackNutritionEdit(event);
       });
-      $("new-entry-scan").addEventListener("click", startBarcodeScanner);
+      $("new-entry-scan").addEventListener("click", () => void startBarcodeScanner());
+      $("scanner-retry").addEventListener("click", retryBarcodeScanner);
       $("stop-barcode").addEventListener("click", () => void stopBarcodeScanner());
       $("manual-barcode-form").addEventListener("submit", submitManualBarcode);
+      document.addEventListener("gesturestart", event => event.preventDefault(), { passive: false });
+      let lastTouchEndAt = 0;
+      let lastTouchEndX = 0;
+      let lastTouchEndY = 0;
+      document.addEventListener("touchend", event => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (target && target.closest("input, textarea, select, [contenteditable]")) {
+          lastTouchEndAt = 0;
+          return;
+        }
+        const touch = event.changedTouches[0];
+        const now = Date.now();
+        if (touch && now - lastTouchEndAt < 300 &&
+          Math.abs(touch.clientX - lastTouchEndX) < 25 &&
+          Math.abs(touch.clientY - lastTouchEndY) < 25) {
+          event.preventDefault();
+        }
+        lastTouchEndAt = now;
+        if (touch) {
+          lastTouchEndX = touch.clientX;
+          lastTouchEndY = touch.clientY;
+        }
+      }, { passive: false });
+      $("custom-barcode-search").addEventListener("click", async () => {
+        if (await activateAppTab($("new-entry-tab"))) await openFoodSearch();
+      });
       window.addEventListener("popstate", () => {
         if (!$("micronutrient-screen").hidden) closeMicronutrientDrawer(true);
         else if (!$("barcode-scanner").hidden) void stopBarcodeScanner(true);
