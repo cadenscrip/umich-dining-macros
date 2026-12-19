@@ -182,7 +182,14 @@ function parseMenu(html, hall) {
 
     const beforeItem = html.slice(0, nameMatch.index);
     const headings = [...beforeItem.matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3\s*>/gi)];
-    const heading = headings.length ? textContent(headings[headings.length - 1][1]) : "";
+    const mealHeading = headings.length ? headings[headings.length - 1] : null;
+    const heading = mealHeading ? textContent(mealHeading[1]) : "";
+    const mealHeadingIndex = mealHeading ? mealHeading.index : -1;
+    const stationHeadings = [...beforeItem.matchAll(/<h4\b[^>]*>([\s\S]*?)<\/h4\s*>/gi)]
+      .filter(match => match.index > mealHeadingIndex);
+    const station = stationHeadings.length
+      ? textContent(stationHeadings[stationHeadings.length - 1][1])
+      : "Other";
     const meal = canonicalMeal(heading || "Sides");
 
     const key = `${hall}|${meal}|${name.toLowerCase()}`;
@@ -194,6 +201,7 @@ function parseMenu(html, hall) {
       hall,
       meal,
       category: meal,
+      station,
       calories: nutrition.calories,
       protein: nutrition.protein,
       carbs: nutrition.carbs,

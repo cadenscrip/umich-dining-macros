@@ -42,7 +42,7 @@
     .brand small { display: block; margin-top: 2px; color: #b8c8d4; font-size: 9px; font-weight: 650; letter-spacing: 1.25px; text-transform: uppercase; }
     .top-right { display: flex; gap: 9px; align-items: center; color: #d3deea; font-size: 12px; }
     .top-right .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--maize); }
-    main { max-width: 1260px; margin: 0 auto; padding: 20px 28px calc(120px + env(safe-area-inset-bottom)); }
+    main { max-width: 1260px; margin: 0 auto; padding: 20px 28px calc(160px + env(safe-area-inset-bottom)); }
     .page-heading { display: flex; justify-content: center; margin-bottom: 18px; }
     .date-navigation { display: flex; align-items: center; gap: 7px; padding: 5px; border: 1px solid #d5e0eb; border-radius: 14px; background: #fff; box-shadow: var(--shadow); }
     .date-nav-button, .calendar-button { width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 10px; background: #edf4fa; color: var(--navy); }
@@ -213,7 +213,8 @@
     .custom-fields .field { display: block; margin-top: 5px; font-size: 10px; }
     .custom-fields .custom-name, .custom-fields .custom-serving { grid-column: span 2; }
     .custom-form-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 11px; }
-    .controls { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(145px, 1.1fr); gap: 9px; padding: 14px 20px 11px; }
+    .menu-browser-controls { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(120px, 1fr)); gap: 10px; padding: 15px 20px 12px; }
+    .menu-browser-controls label { display: grid; gap: 5px; color: var(--muted); font-size: 10px; font-weight: 720; }
     .field { width: 100%; min-width: 0; padding: 10px 11px; border: 1px solid var(--line); border-radius: 8px; outline: none; background: #fff; color: var(--ink); font-size: 11px; }
     .field:focus { border-color: #77a8ce; box-shadow: 0 0 0 3px rgba(28, 91, 145, .09); }
     .filter-row { display: flex; gap: 7px; overflow-x: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; padding: 0 20px 13px; scrollbar-width: thin; }
@@ -226,10 +227,17 @@
     .status.error { background: #fff0ef; color: #944941; }
     .menu-list { max-height: 590px; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 20px 15px; }
     .menu-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 13px 0; border-top: 1px solid #f0f2f5; }
+    .menu-item-extended { align-items: start; }
     .item-title { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: var(--ink); font-size: 12px; font-weight: 730; }
     .item-detail { margin-top: 5px; color: var(--muted); font-size: 10px; }
-    .item-macros { display: flex; gap: 8px; margin-top: 6px; color: #647587; font-size: 9px; }
+    .item-macros { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; color: #647587; font-size: 9px; }
     .item-macros b { color: #40576b; font-weight: 700; }
+    .menu-log-button { min-height: 40px; white-space: nowrap; }
+    .menu-micro-preview { margin-top: 9px; }
+    .menu-micro-preview summary { width: fit-content; color: var(--blue); font-size: 10px; font-weight: 750; cursor: pointer; }
+    .menu-micro-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+    .menu-micro-grid span { display: flex; justify-content: space-between; gap: 5px; padding: 6px 7px; border-radius: 6px; background: #f2f6fa; color: var(--muted); font-size: 9px; }
+    .menu-micro-grid strong { color: var(--ink); font-size: 9px; white-space: nowrap; }
     .tag { padding: 3px 6px; border-radius: 5px; background: #f0f3f6; color: #718094; font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; }
     .tag.live { background: #e9f6ef; color: #26734f; }
     .add-button { width: 34px; height: 34px; border: 1px solid #c9ddf0; border-radius: 10px; background: #edf6ff; color: var(--blue); font-size: 21px; font-weight: 650; line-height: 1; }
@@ -268,14 +276,28 @@
     .fine-print { margin: 20px 0 0; color: #8a96a2; font-size: 9px; line-height: 1.6; text-align: center; }
     .toast { position: fixed; right: 22px; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 80; padding: 11px 15px; border-radius: 9px; background: var(--navy); color: #fff; box-shadow: 0 7px 25px rgba(0,0,0,.18); font-size: 11px; opacity: 0; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease; pointer-events: none; }
     .toast.visible { opacity: 1; transform: translateY(0); }
-    .app-tabs { position: fixed; z-index: 60; bottom: calc(10px + env(safe-area-inset-bottom)); left: 50%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; width: min(460px, calc(100vw - 28px)); padding: 6px; transform: translateX(-50%); border: 1px solid rgba(255,255,255,.72); border-radius: 28px; background: rgba(255,255,255,.82); box-shadow: 0 10px 34px rgba(8,47,73,.2); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
-    .app-tab { position: relative; isolation: isolate; display: flex; min-width: 0; min-height: 58px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; border-radius: 22px; background: transparent; color: #728196; font-size: 9px; font-weight: 750; transition: color .18s ease, transform .18s ease; }
+    .bottom-nav-shell { position: fixed; z-index: 60; right: 0; bottom: calc(8px + env(safe-area-inset-bottom)); left: 0; display: flex; justify-content: center; padding: 16px 14px; pointer-events: none; }
+    .app-tabs { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 72px minmax(0, 1fr) minmax(0, 1fr); gap: 3px; width: min(460px, 100%); min-height: 64px; padding: 4px 6px; overflow: visible; border: 1px solid rgba(255,255,255,.72); border-radius: 28px; background: rgba(255,255,255,.84); box-shadow: 0 10px 34px rgba(8,47,73,.2); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); pointer-events: auto; }
+    .app-tab { position: relative; isolation: isolate; display: flex; grid-row: 1; min-width: 0; min-height: 54px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; border-radius: 22px; background: transparent; color: #728196; font-size: 9px; font-weight: 750; transition: color .18s ease, transform .18s ease; }
+    #menus-tab { grid-column: 1; }
+    #trends-tab { grid-column: 2; }
+    #scan-tab { grid-column: 4; }
+    #pro-tab { grid-column: 5; }
     .app-tab::before { position: absolute; inset: 2px; z-index: -1; transform: scale(.88); border-radius: 22px; background: #fff0b2; opacity: 0; transition: transform .2s ease, opacity .2s ease; content: ""; }
-    .app-tab.active { color: var(--navy); }
-    .app-tab.active::before { transform: scale(1); opacity: 1; }
+    .app-tab.active, .app-tab[aria-current="page"] { color: var(--navy); }
+    .app-tab.active::before, .app-tab[aria-current="page"]::before { transform: scale(1); opacity: 1; }
     .app-tab:active { transform: scale(.94); }
     .app-tab svg { width: 20px; height: 20px; }
     .app-tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .quick-action { position: absolute; top: 50%; left: 50%; z-index: 2; display: flex; width: 72px; height: 72px; flex-direction: column; align-items: center; justify-content: center; gap: 0; transform: translate(-50%, -50%) translateY(-2px); border: 4px solid rgba(255,255,255,.94); border-radius: 50%; background: radial-gradient(circle at 30% 22%, #53718a, var(--navy) 55%, #041e30); color: #fff; box-shadow: 0 8px 20px rgba(8,47,73,.4), inset 0 2px 4px rgba(255,255,255,.2); font-weight: 800; line-height: 1; pointer-events: auto; transition: transform .18s ease, box-shadow .18s ease; }
+    .quick-action-icon { width: 23px; height: 23px; }
+    .quick-action-label { margin-top: 2px; font-size: 8px; letter-spacing: .2px; }
+    .quick-action[aria-selected="true"] { box-shadow: 0 8px 22px rgba(8,47,73,.48), 0 0 0 2px var(--maize), inset 0 2px 4px rgba(255,255,255,.2); }
+    .quick-action:hover { box-shadow: 0 10px 24px rgba(8,47,73,.48), inset 0 2px 4px rgba(255,255,255,.25); }
+    .quick-action:active { transform: translate(-50%, -50%) translateY(-2px) scale(.94); }
+    .brand-home { padding: 0; border: 0; background: transparent; color: inherit; text-align: left; }
+    .brand-home:focus-visible { outline: 2px solid var(--maize); outline-offset: 4px; border-radius: 10px; }
+    .menus-content { max-width: 1100px; margin: 0 auto; }
     .tab-panel[hidden] { display: none; }
     .log-card { max-width: 760px; margin: 0 auto; }
     .live-menu-card { width: 100%; }
@@ -315,12 +337,6 @@
     .weight-log-empty { margin: 13px 0 0; color: var(--muted); font-size: 12px; text-align: center; }
     .weight-log-empty[hidden] { display: none; }
     .weight-log-note { margin: 11px 0 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
-    .live-menu-details { max-width: 900px; margin: 18px auto 0; }
-    .live-menu-details > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 15px 18px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.82); color: var(--navy); font-size: 13px; font-weight: 750; cursor: pointer; list-style: none; }
-    .live-menu-details > summary::-webkit-details-marker { display: none; }
-    .live-menu-details > summary span { color: var(--blue); transition: transform .18s ease; }
-    .live-menu-details[open] > summary span { transform: rotate(180deg); }
-    .live-menu-details > article { margin-top: 10px; }
     .new-entry-content { max-width: 820px; margin: 0 auto; }
     .new-entry-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .new-entry-option { display: flex; flex-direction: column; align-items: flex-start; min-height: 178px; padding: 22px; border: 1px solid #d8e5f1; border-radius: 16px; background: linear-gradient(135deg, #fff, #f3f8fd); color: var(--navy); text-align: left; box-shadow: var(--shadow); }
@@ -431,7 +447,7 @@
     .closed-state .closed-icon { width: 9px; height: 9px; border-radius: 50%; background: #ce4843; box-shadow: 0 0 0 3px #f7d8d6; }
     .menu-list { padding-top: 6px; }
     @media (max-width: 850px) {
-      main { padding: 16px 20px calc(120px + env(safe-area-inset-bottom)); }
+      main { padding: 16px 20px calc(160px + env(safe-area-inset-bottom)); }
       .overview { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
       .calorie-card { min-height: 132px; gap: 9px; padding: 13px; }
       .ring { flex-basis: 76px; width: 76px; height: 76px; }
@@ -461,7 +477,7 @@
       .brand-mark, .brand-mark svg { width: 38px; height: 38px; }
       .brand small { font-size: 8px; }
       .top-right { font-size: 10px; }
-      main { width: 100%; padding: 12px 14px calc(110px + env(safe-area-inset-bottom)); }
+      main { width: 100%; padding: 12px 14px calc(160px + env(safe-area-inset-bottom)); }
       .page-heading { margin-bottom: 14px; }
       .date-navigation { gap: 4px; padding: 4px; }
       .date-nav-button, .calendar-button { width: 40px; height: 42px; }
@@ -470,6 +486,9 @@
       .card { border-radius: 13px; }
       .app-tab { min-height: 56px; font-size: 9px; }
       .new-entry-options { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+      .menu-browser-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 13px 14px 11px; }
+      .menu-browser-controls label:first-child { grid-column: 1 / -1; }
+      .menu-micro-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .new-entry-option { min-height: 130px; padding: 17px; }
       .new-entry-option-icon { width: 40px; height: 40px; margin-bottom: 11px; }
       .selected-food-fields { grid-template-columns: minmax(0, 1fr); gap: 9px; }
@@ -543,7 +562,8 @@
       .custom-form-footer { gap: 8px; }
       .secondary-button { min-height: 44px; padding: 10px 14px; font-size: 12px; }
       .menu-list { max-height: none; overflow: visible; padding: 0 14px 12px; }
-      .menu-item { grid-template-columns: minmax(0, 1fr) 46px; gap: 8px; padding: 13px 0; }
+      .menu-item { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 13px 0; }
+      .menu-log-button { min-width: 76px; min-height: 40px; padding: 0 9px; font-size: 10px; }
       .item-title { gap: 7px; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
       .item-detail { font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
       .item-macros { flex-wrap: wrap; gap: 5px 10px; margin-top: 7px; font-size: 11px; }
@@ -594,34 +614,40 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
+    <button class="brand brand-home" id="brand-home" data-view="daily-view" type="button" aria-label="Dashboard, MaizeCal home" aria-current="page">
       <div class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 42 42">
           <path d="M7 34V8h8l6 10 6-10h8v26h-8V21l-6 10-6-10v13z" fill="#082f49"/>
         </svg>
       </div>
       <div>MaizeCal<small>University of Michigan</small></div>
-    </div>
+    </button>
     <div class="top-right"><span class="dot"></span><span>Your daily dining companion</span></div>
   </header>
 
   <main>
-    <nav class="app-tabs" id="app-tabs" role="tablist" aria-label="App sections">
-      <button class="app-tab active" id="daily-tab" type="button" role="tab" aria-selected="true" aria-controls="daily-view" data-view="daily-view">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="app-tab-label">Dashboard</span>
-      </button>
-      <button class="app-tab" id="trends-tab" type="button" role="tab" aria-selected="false" aria-controls="trends-view" data-view="trends-view">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V5m0 14h17M7 15l4-4 3 2 6-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 6h3v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="app-tab-label">Trends</span>
-      </button>
-      <button class="app-tab" id="scan-tab" type="button" role="tab" aria-selected="false" aria-controls="scan-view" data-view="scan-view">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5v14M7 5v14m3-14v14m3-14v14m2-14v14m3-14v14m2-14v14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="app-tab-label">Scan</span>
-      </button>
-      <button class="app-tab" id="pro-tab" type="button" role="tab" aria-selected="false" aria-controls="pro-view" data-view="pro-view">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="app-tab-label">MaizeCal Pro</span>
-      </button>
-    </nav>
+    <div class="bottom-nav-shell">
+      <nav class="app-tabs" id="app-tabs" role="tablist" aria-label="App sections">
+        <button class="app-tab" id="menus-tab" type="button" role="tab" aria-selected="false" aria-controls="menus-view" data-view="menus-view">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="18" cy="17.5" r="3" stroke="currentColor" stroke-width="1.8"/></svg><span class="app-tab-label">Menus</span>
+        </button>
+        <button class="app-tab" id="trends-tab" type="button" role="tab" aria-selected="false" aria-controls="trends-view" data-view="trends-view">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V5m0 14h17M7 15l4-4 3 2 6-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 6h3v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="app-tab-label">Trends</span>
+        </button>
+        <button class="quick-action" id="dashboard-tab" type="button" role="tab" aria-selected="true" aria-controls="daily-view" data-view="daily-view" data-tab="dashboard" aria-label="Dashboard" title="Dashboard">
+          <svg class="quick-action-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span class="quick-action-label">Dashboard</span>
+        </button>
+        <button class="app-tab" id="scan-tab" type="button" role="tab" aria-selected="false" aria-controls="scan-view" data-view="scan-view">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5v14M7 5v14m3-14v14m3-14v14m2-14v14m3-14v14m2-14v14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="app-tab-label">Scan</span>
+        </button>
+        <button class="app-tab" id="pro-tab" type="button" role="tab" aria-selected="false" aria-label="MaizeCal Pro" aria-controls="pro-view" data-view="pro-view">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7zM19 16l.8 2.2L22 19l-2.2.8L16 19l-.8 2.2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="app-tab-label">Pro</span>
+        </button>
+      </nav>
+    </div>
 
-    <section class="tab-panel" id="daily-view" role="tabpanel" aria-labelledby="daily-tab">
+    <section class="tab-panel" id="daily-view" role="region" aria-labelledby="brand-home">
       <div class="page-heading">
         <div class="date-navigation" role="group" aria-label="Choose a log date">
           <button class="date-nav-button" id="previous-day" type="button" aria-label="Go to previous day" title="Previous day">
@@ -681,26 +707,33 @@
         </div>
         <div class="log-body" id="log-body"></div>
       </article>
-      <details class="live-menu-details" id="live-menus-view">
-        <summary>Browse full U-M Dining menus <span aria-hidden="true">⌄</span></summary>
+    </section>
+
+    <section class="tab-panel" id="menus-view" role="region" aria-labelledby="menus-tab" hidden>
+      <div class="menus-content">
         <article class="card section-card live-menu-card">
           <div class="section-head">
-            <div><h2 class="section-title">Live menus</h2><p class="section-subtitle" id="menu-subtitle">Today's menu for each dining hall.</p></div>
+            <div><p class="eyebrow">U-M DINING</p><h1 class="section-title">Live Menus</h1><p class="section-subtitle" id="menu-subtitle">Today's menu for each dining hall.</p></div>
             <div class="menu-actions">
               <button class="sync-button" id="sync-button" type="button">↻ <span>Refresh menu</span></button>
               <a class="sync-button" href="https://dining.umich.edu/menus-locations/dining-halls/" target="_blank" rel="noopener noreferrer" id="official-menu-button">↗ <span>Official menu</span></a>
             </div>
           </div>
-          <div class="hall-tabs" id="hall-tabs" role="tablist" aria-label="Dining halls"></div>
+          <div class="hall-tabs" id="menus-hall-tabs" role="tablist" aria-label="Dining halls"></div>
           <div class="hall-meal-status" id="hall-meal-status" aria-live="polite"></div>
-          <div class="source-note"><span>i</span><span>Menu items and nutrition come from U-M's published dining information. Menu offerings can change; verify details at the <a href="https://dining.umich.edu/menus-locations/dining-halls/" target="_blank" rel="noopener noreferrer">official U-M menu ↗</a>.</span></div>
+          <div class="menu-browser-controls">
+            <label>Search menu<input class="field" id="menu-search" type="search" placeholder="Food, station, or meal" autocomplete="off"></label>
+            <label>Meal<select class="field" id="menu-meal-filter"><option value="">All meals</option></select></label>
+            <label>Station<select class="field" id="menu-station-filter"><option value="">All stations</option></select></label>
+          </div>
+          <div class="source-note"><span>i</span><span>Menu items and nutrition come from U-M's published dining information. Expand micronutrients for available detail; unreported values are shown as zero. Check the <a href="https://dining.umich.edu/menus-locations/dining-halls/" target="_blank" rel="noopener noreferrer">official U-M menu ↗</a> for current offerings.</span></div>
           <div class="status" id="menu-status" role="status" aria-live="polite"></div>
           <div class="menu-list" id="menu-list"></div>
         </article>
-      </details>
+      </div>
     </section>
 
-    <section class="tab-panel" id="trends-view" role="tabpanel" aria-labelledby="trends-tab" hidden>
+    <section class="tab-panel" id="trends-view" role="region" aria-labelledby="trends-tab" hidden>
       <div class="trend-content">
         <header class="trend-header">
           <div><p class="eyebrow">YOUR PROGRESS</p><h1>Nutrition Trends</h1><p id="trend-date-range">Your recent daily history</p></div>
@@ -755,7 +788,7 @@
       </div>
     </section>
 
-    <section class="tab-panel" id="scan-view" role="tabpanel" aria-labelledby="scan-tab" hidden>
+    <section class="tab-panel" id="scan-view" role="region" aria-labelledby="scan-tab" hidden>
       <div class="new-entry-content">
         <div class="section-head card" style="margin-bottom:16px;border-radius:14px">
           <div><h2 class="section-title">Scan or search</h2><p class="section-subtitle">Scan a package barcode or find foods in the USDA database.</p></div>
@@ -777,7 +810,7 @@
       </div>
     </section>
 
-    <section class="tab-panel" id="pro-view" role="tabpanel" aria-labelledby="pro-tab" hidden>
+    <section class="tab-panel" id="pro-view" role="region" aria-labelledby="pro-tab" hidden>
       <article class="card pro-card">
         <div class="pro-mark" aria-hidden="true">✦</div>
         <p class="eyebrow">MAIZECAL PRO</p>
@@ -1628,7 +1661,7 @@
         };
       }
       async function openBarcodeCustomEntry(code, product, message) {
-        if (!await activateAppTab($("daily-tab"))) return;
+        if (!await activateAppTab($("brand-home"))) return;
         const form = $("custom-form");
         form.reset();
         clearServingBases();
@@ -2362,15 +2395,43 @@
           $("open-micronutrients").focus();
         }, 220);
       }
+      function stationNameFor(item) {
+        return String(item.station || item.stationName || "Other").trim() || "Other";
+      }
+      function updateMenuFilterOptions(id, values, allLabel) {
+        const select = $(id);
+        const selected = select.value;
+        const uniqueValues = [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b));
+        select.innerHTML = `<option value="">${allLabel}</option>${uniqueValues.map(value =>
+          `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join("")}`;
+        select.value = uniqueValues.includes(selected) ? selected : "";
+      }
+      function renderMenuItems(items, includeMicronutrients, openMicronutrients = new Set()) {
+        if (!items.length) return "";
+        return items.map(item => {
+          const micros = normalizeMicronutrients(item.micros);
+          const microPreview = includeMicronutrients
+            ? `<details class="menu-micro-preview" data-menu-micros="${escapeHtml(item.id)}"${openMicronutrients.has(String(item.id)) ? " open" : ""}><summary>Micronutrient detail</summary><div class="menu-micro-grid">${micronutrientDefinitions.map(nutrient =>
+              `<span>${escapeHtml(nutrient.label)}<strong>${formatMicronutrient(micros[nutrient.key], nutrient.unit)} ${nutrient.unit}</strong></span>`
+            ).join("")}</div></details>`
+            : "";
+          const sourceLabel = item.source === "live" ? "Live" : "Sample";
+          return `<div class="menu-item${includeMicronutrients ? " menu-item-extended" : ""}">
+            <div>
+              <div class="item-title">${escapeHtml(item.name)} <span class="tag ${item.source === "live" ? "live" : ""}">${sourceLabel}</span></div>
+              <div class="item-detail">${escapeHtml(item.hall || "U-M Dining")} · ${escapeHtml(item.meal || item.category || "Menu item")} · ${escapeHtml(stationNameFor(item))}${item.servingSize ? " · " + escapeHtml(item.servingSize) : ""}</div>
+              <div class="item-macros"><b>${Math.round(Number(item.calories) || 0)} kcal</b><span>Protein ${formatMicronutrient(Number(item.protein) || 0, "g")}g</span><span>Carbs ${formatMicronutrient(Number(item.carbs) || 0, "g")}g</span><span>Fat ${formatMicronutrient(Number(item.fat) || 0, "g")}g</span></div>
+              ${microPreview}
+            </div>
+            <button class="primary-button menu-log-button" type="button" data-add="${escapeHtml(item.id)}" aria-label="Log ${escapeHtml(item.name)}" title="Log item">Log item</button>
+          </div>`;
+        }).join("");
+      }
       function renderMenu() {
-        const setMenuMessage = message => {
-          $("menu-list").innerHTML = message;
-          $("entry-menu-list").innerHTML = message;
-        };
-        const setMealStatus = message => {
-          $("hall-meal-status").innerHTML = message;
-          $("entry-meal-status").innerHTML = message;
-        };
+        const openMicronutrients = new Set(
+          [...$("menu-list").querySelectorAll(".menu-micro-preview[open]")]
+            .map(details => details.dataset.menuMicros)
+        );
         const hallInfo = state.hallData[state.date] && state.hallData[state.date][state.selectedHall];
         const hasLiveData = Boolean(hallInfo && !hallInfo.error);
         const timeParts = new Intl.DateTimeFormat("en-US", {
@@ -2391,59 +2452,55 @@
             : currentMinutes >= 990 && currentMinutes < 1260
               ? "Dinner"
               : null;
-        let meal = activeHours ? activeHours.meal : hasLiveData ? null : fallbackMeal;
-        if (hasLiveData && hallInfo.closed) {
-          setMealStatus(`<span class="closed-state"><span class="closed-icon" aria-hidden="true"></span>${escapeHtml(state.selectedHall)} closed</span>`);
-          setMenuMessage("");
-          state.menu = [];
-          return;
-        }
-        if (hasLiveData && (!Array.isArray(hallInfo.hours) || hallInfo.hours.length === 0)) {
-          setMealStatus("Dining hours unavailable");
-          setMenuMessage(`<div class="empty-search">U-M's current hours could not be read for this dining hall.</div>`);
-          state.menu = [];
-          return;
-        }
-        if (hasLiveData && !activeHours) {
-          setMealStatus(`<span class="closed-state"><span class="closed-icon" aria-hidden="true"></span>${escapeHtml(state.selectedHall)} closed</span>`);
-          setMenuMessage("");
-          state.menu = [];
-          return;
-        }
-        if (!hasLiveData && !meal) {
-          setMealStatus("Live hours unavailable");
-          setMenuMessage(`<div class="empty-search">Live hours are unavailable, so we can't confirm whether ${escapeHtml(state.selectedHall)} is open right now.</div>`);
-          state.menu = [];
-          return;
-        }
-        if (activeHours) {
-          setMealStatus(`<span>${escapeHtml(state.selectedHall)}</span><span class="tag live">Open now</span><small>${escapeHtml(meal)} · ${escapeHtml(activeHours.display || "")}</small>`);
-          state.menu = hallInfo.items || [];
+        if (hasLiveData) {
+          state.menu = Array.isArray(hallInfo.items) ? hallInfo.items : [];
+          if (hallInfo.closed) {
+            $("hall-meal-status").innerHTML = `<span class="closed-state"><span class="closed-icon" aria-hidden="true"></span>${escapeHtml(state.selectedHall)} closed · today's menu</span>`;
+          } else if (activeHours) {
+            $("hall-meal-status").innerHTML = `<span>${escapeHtml(state.selectedHall)}</span><span class="tag live">Open now</span><small>${escapeHtml(activeHours.meal)} · ${escapeHtml(activeHours.display || "")}</small>`;
+          } else if (Array.isArray(hallInfo.hours) && hallInfo.hours.length) {
+            $("hall-meal-status").innerHTML = `<span class="closed-state"><span class="closed-icon" aria-hidden="true"></span>${escapeHtml(state.selectedHall)} closed now</span><small>Today's menu is available below.</small>`;
+          } else {
+            $("hall-meal-status").innerHTML = `<span>${escapeHtml(state.selectedHall)}</span><span class="tag">Hours unavailable</span><small>Today's menu is available below.</small>`;
+          }
         } else {
-          setMealStatus(meal
-            ? `<span>${escapeHtml(state.selectedHall)}</span><span class="tag">Sample</span><small>${escapeHtml(meal)} · live hours unavailable</small>`
-            : `<span class="closed-state"><span class="closed-icon" aria-hidden="true"></span>${escapeHtml(state.selectedHall)} closed</span>`);
-          state.menu = sampleMenu.filter(item => item.hall === state.selectedHall && item.meal === meal).map(item => ({ ...item, source: "sample" }));
+          state.menu = sampleMenu.filter(item => item.hall === state.selectedHall)
+            .map(item => ({ ...item, source: "sample" }));
+          $("hall-meal-status").innerHTML = `<span>${escapeHtml(state.selectedHall)}</span><span class="tag">Sample</span><small>${fallbackMeal ? escapeHtml(fallbackMeal) + " · " : ""}live hours unavailable</small>`;
         }
-        const items = state.menu.filter(item => item.meal === meal);
-        const renderItems = includeAddButton => items.length ? items.map(item => `
-          <div class="menu-item">
-            <div>
-              <div class="item-title">${escapeHtml(item.name)} <span class="tag ${item.source === "live" || item.source === "custom" ? "live" : ""}">${item.source === "live" ? "Live" : item.source === "custom" ? "Custom" : "Sample"}</span></div>
-              <div class="item-detail">${escapeHtml(item.hall || "U-M Dining")} · ${escapeHtml(item.meal || item.category || "Menu item")}${item.servingSize ? " · " + escapeHtml(item.servingSize) : ""}</div>
-              <div class="item-macros"><b>${Math.round(item.calories)} kcal</b><span>P ${Math.round(item.protein)}g</span><span>C ${Math.round(item.carbs)}g</span><span>F ${Math.round(item.fat)}g</span></div>
-            </div>
-            ${includeAddButton ? `<button class="add-button" type="button" data-add="${escapeHtml(item.id)}" aria-label="Add ${escapeHtml(item.name)} to your log" title="Add to today's log">+</button>` : ""}
-          </div>`).join("") : `<div class="empty-search">No ${escapeHtml(meal.toLowerCase())} menu items with complete nutrition facts were found.</div>`;
-        $("menu-list").innerHTML = renderItems(false);
-        $("entry-menu-list").innerHTML = renderItems(true);
+
+        updateMenuFilterOptions("menu-meal-filter", state.menu.map(item => String(item.meal || item.category || "Other")), "All meals");
+        updateMenuFilterOptions("menu-station-filter", state.menu.map(stationNameFor), "All stations");
+        const selectedMeal = $("menu-meal-filter").value;
+        const selectedStation = $("menu-station-filter").value;
+        const query = $("menu-search").value.trim().toLocaleLowerCase();
+        const visibleItems = state.menu.filter(item => {
+          const meal = String(item.meal || item.category || "Other");
+          const station = stationNameFor(item);
+          const matchesQuery = !query || `${item.name} ${meal} ${station}`.toLocaleLowerCase().includes(query);
+          return (!selectedMeal || meal === selectedMeal) &&
+            (!selectedStation || station === selectedStation) &&
+            matchesQuery;
+        });
+        const emptyMessage = state.menu.length
+          ? "No menu items match these filters."
+          : "No menu items with complete nutrition facts are available for this dining hall.";
+        $("menu-list").innerHTML = renderMenuItems(visibleItems, true, openMicronutrients) ||
+          `<div class="empty-search">${emptyMessage}</div>`;
+        const entryMeal = activeHours ? activeHours.meal : fallbackMeal;
+        const entryItems = entryMeal
+          ? state.menu.filter(item => String(item.meal || item.category || "") === entryMeal)
+          : state.menu;
+        $("entry-meal-status").innerHTML = $("hall-meal-status").innerHTML;
+        $("entry-menu-list").innerHTML = renderMenuItems(entryItems, false) ||
+          `<div class="empty-search">No menu items with complete nutrition facts are available right now.</div>`;
       }
       function renderHallTabs() {
         const renderTabs = controls => diningHalls.map(hall => `
           <button class="hall-tab${hall === state.selectedHall ? " active" : ""}" type="button" role="tab"
             aria-selected="${hall === state.selectedHall}" aria-controls="${controls}"
             data-hall="${escapeHtml(hall)}">${escapeHtml(hall)}</button>`).join("");
-        $("hall-tabs").innerHTML = renderTabs("menu-list");
+        $("menus-hall-tabs").innerHTML = renderTabs("menu-list");
         $("entry-hall-tabs").innerHTML = renderTabs("entry-menu-list");
       }
       function renderLog() {
@@ -2641,16 +2698,27 @@
       async function activateAppTab(button) {
         if (!button) return false;
         if (button.dataset.view !== "scan-view" && !await stopBarcodeScanner()) return false;
-        document.querySelectorAll(".app-tab").forEach(tab => {
-          const active = tab === button;
+        const viewId = button.dataset.view;
+        document.querySelectorAll(".app-tab, #dashboard-tab").forEach(tab => {
+          const active = tab.dataset.view === viewId;
           tab.classList.toggle("active", active);
           tab.setAttribute("aria-selected", String(active));
+          if (active) tab.setAttribute("aria-current", "page");
+          else tab.removeAttribute("aria-current");
         });
         document.querySelectorAll(".tab-panel").forEach(panel => {
-          panel.hidden = panel.id !== button.dataset.view;
+          panel.hidden = panel.id !== viewId;
         });
+        if (viewId === "daily-view") $("brand-home").setAttribute("aria-current", "page");
+        else $("brand-home").removeAttribute("aria-current");
+        if (button.dataset.tab === "dashboard") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
         return true;
       }
+      $("brand-home").addEventListener("click", async () => {
+        await activateAppTab($("brand-home"));
+      });
       $("app-tabs").addEventListener("click", async event => {
         const button = event.target.closest("[data-view]");
         if (!button) return;
@@ -2668,12 +2736,19 @@
           loadLiveMenu(false, state.selectedHall);
         }
       }
-      $("hall-tabs").addEventListener("click", selectHall);
+      $("menus-hall-tabs").addEventListener("click", selectHall);
       $("entry-hall-tabs").addEventListener("click", selectHall);
+      $("menu-list").addEventListener("click", event => {
+        const button = event.target.closest("[data-add]");
+        if (button) addItem(button.dataset.add);
+      });
       $("entry-menu-list").addEventListener("click", event => {
         const button = event.target.closest("[data-add]");
         if (button) addItem(button.dataset.add);
       });
+      $("menu-search").addEventListener("input", renderMenu);
+      $("menu-meal-filter").addEventListener("change", renderMenu);
+      $("menu-station-filter").addEventListener("change", renderMenu);
       $("log-body").addEventListener("input", event => {
         if (event.target.matches("#goal-calories, #goal-protein, #goal-carbs, #goal-fat")) updateGoalMatch();
       });
