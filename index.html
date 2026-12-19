@@ -42,7 +42,7 @@
     .brand small { display: block; margin-top: 2px; color: #b8c8d4; font-size: 9px; font-weight: 650; letter-spacing: 1.25px; text-transform: uppercase; }
     .top-right { display: flex; gap: 9px; align-items: center; color: #d3deea; font-size: 12px; }
     .top-right .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--maize); }
-    main { max-width: 1260px; margin: 0 auto; padding: 20px 28px calc(55px + env(safe-area-inset-bottom)); }
+    main { max-width: 1260px; margin: 0 auto; padding: 20px 28px calc(120px + env(safe-area-inset-bottom)); }
     .page-heading { display: flex; justify-content: center; margin-bottom: 18px; }
     .date-navigation { display: flex; align-items: center; gap: 7px; padding: 5px; border: 1px solid #d5e0eb; border-radius: 14px; background: #fff; box-shadow: var(--shadow); }
     .date-nav-button, .calendar-button { width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 10px; background: #edf4fa; color: var(--navy); }
@@ -67,6 +67,11 @@
     .calorie-copy p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
     .calorie-copy .remaining { margin-top: 10px; color: var(--blue); font-weight: 700; }
     .macro-card { display: grid; grid-template-columns: repeat(3, 1fr); align-content: center; gap: 22px; padding: 24px 25px; border-color: #d7e6f4; background: linear-gradient(125deg, #edf6ff, #fff 75%); }
+    .breakdown-trigger { width: 100%; color: inherit; text-align: left; cursor: pointer; transition: transform .16s ease, box-shadow .16s ease; }
+    .breakdown-trigger:hover { box-shadow: 0 14px 30px rgba(8,47,73,.12); }
+    .breakdown-trigger:active { transform: scale(.99); }
+    .breakdown-hint { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 6px; margin-top: -7px; color: #647587; font-size: 10px; font-weight: 700; }
+    .breakdown-hint span { color: var(--blue); font-size: 15px; line-height: 1; }
     .macro { min-width: 0; }
     .macro-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 13px; }
     .macro-name { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 12px; font-weight: 720; }
@@ -81,10 +86,6 @@
     .macro:nth-child(2) .bar > i { background: #e7a900; }
     .macro:nth-child(3) .macro-icon { background: #d66c58; }
     .macro:nth-child(3) .bar > i { background: #d66c58; }
-    .micronutrient-link-row { display: flex; justify-content: flex-end; margin: -11px 0 18px; }
-    .micronutrient-link { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border: 1px solid #dbe5ed; border-radius: 999px; background: rgba(255,255,255,.82); color: #647587; font-size: 11px; font-weight: 700; }
-    .micronutrient-link:hover { border-color: #b7cde0; background: #fff; color: var(--navy); }
-    .micronutrient-link span:last-child { color: var(--blue); font-size: 16px; line-height: 1; }
     .content-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(310px, .85fr); gap: 18px; align-items: start; }
     .section-card { overflow: hidden; }
     .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 20px 21px 17px; border-bottom: 1px solid var(--line); background: linear-gradient(105deg, #f3f8fd, #fff 78%); }
@@ -144,19 +145,32 @@
     .custom-barcode-message .text-button { flex: 0 0 auto; padding: 5px 0; color: #315a78; }
     html.scanner-open { overflow: hidden; }
     body.scanner-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; }
-    .micronutrient-overlay { position: fixed; inset: 0; z-index: 950; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; overscroll-behavior: contain; background: rgba(3,15,27,.56); }
+    .micronutrient-overlay { position: fixed; inset: 0; z-index: 950; display: flex; align-items: stretch; justify-content: stretch; overflow: hidden; overscroll-behavior: contain; background: var(--canvas); }
     .micronutrient-overlay[hidden] { display: none; }
     .micronutrient-overlay:not([hidden]) { animation: micronutrient-backdrop-in .22s ease-out both; }
     .micronutrient-overlay.closing { animation: micronutrient-backdrop-out .2s ease-in both; }
-    .micronutrient-drawer { display: flex; flex-direction: column; width: min(100%, 760px); max-height: min(88vh, 780px); max-height: min(88dvh, 780px); padding: 10px 20px calc(18px + env(safe-area-inset-bottom)); overflow: hidden; border-radius: 20px 20px 0 0; background: #fff; box-shadow: 0 -12px 48px rgba(0,0,0,.22); animation: micronutrient-drawer-in .24s cubic-bezier(.2,.8,.2,1) both; will-change: transform, opacity; }
+    .micronutrient-drawer { display: flex; flex-direction: column; width: 100%; height: 100vh; height: 100dvh; padding: calc(12px + env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom)); overflow: hidden; background: #fff; animation: micronutrient-drawer-in .24s cubic-bezier(.2,.8,.2,1) both; will-change: transform, opacity; }
     .micronutrient-overlay.closing .micronutrient-drawer { animation: micronutrient-drawer-out .2s ease-in both; }
-    .micronutrient-handle { flex: 0 0 auto; width: 38px; height: 4px; margin: 0 auto 12px; border-radius: 5px; background: #d9e0e7; }
+    .micronutrient-handle { display: none; }
     .micronutrient-header { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
     .micronutrient-header h2 { margin: 0; color: var(--navy); font-size: 19px; }
     .micronutrient-header p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
-    .micronutrient-close { display: grid; flex: 0 0 42px; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 12px; background: #edf3f8; color: var(--navy); font-size: 24px; }
+    .micronutrient-close { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; min-width: 42px; height: 42px; padding: 0 12px; border: 0; border-radius: 12px; background: #edf3f8; color: var(--navy); font-size: 13px; font-weight: 750; }
+    .macro-breakdown { flex: 0 0 auto; padding: 13px 0 10px; border-bottom: 1px solid var(--line); }
+    .macro-breakdown h3, .micronutrient-content-heading { margin: 0 0 10px; color: var(--navy); font-size: 14px; }
+    .macro-breakdown-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; }
+    .macro-breakdown-item { min-width: 0; }
+    .macro-breakdown-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; color: var(--ink); font-size: 10px; font-weight: 650; }
+    .macro-breakdown-head strong { color: #526579; text-align: right; }
+    .macro-breakdown-item small { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; text-align: right; }
+    .macro-breakdown-track { height: 6px; overflow: hidden; border-radius: 99px; background: #edf1f5; }
+    .macro-breakdown-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #2879bd, #64a7d8); }
+    .macro-breakdown-item:nth-child(2) .macro-breakdown-track i { background: #e7a900; }
+    .macro-breakdown-item:nth-child(3) .macro-breakdown-track i { background: #27866d; }
+    .macro-breakdown-item:nth-child(4) .macro-breakdown-track i { background: #d66c58; }
     .micronutrient-note { flex: 0 0 auto; margin: 11px 0 5px; color: #7a8794; font-size: 10px; line-height: 1.45; }
     .micronutrient-content { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 2px 6px; }
+    .micronutrient-content-heading { margin: 12px 0 0; }
     .micronutrient-group { padding-top: 12px; }
     .micronutrient-group h3 { margin: 0 0 10px; color: var(--navy); font-size: 13px; }
     .micronutrient-item { margin-bottom: 12px; }
@@ -232,17 +246,26 @@
     .primary-button:hover { background: #f0bb00; color: var(--navy); }
     .primary-button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
     .fine-print { margin: 20px 0 0; color: #8a96a2; font-size: 9px; line-height: 1.6; text-align: center; }
-    .toast { position: fixed; right: 22px; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 2; padding: 11px 15px; border-radius: 9px; background: var(--navy); color: #fff; box-shadow: 0 7px 25px rgba(0,0,0,.18); font-size: 11px; opacity: 0; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease; pointer-events: none; }
+    .toast { position: fixed; right: 22px; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 80; padding: 11px 15px; border-radius: 9px; background: var(--navy); color: #fff; box-shadow: 0 7px 25px rgba(0,0,0,.18); font-size: 11px; opacity: 0; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease; pointer-events: none; }
     .toast.visible { opacity: 1; transform: translateY(0); }
-    .app-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 0 0 17px; padding: 5px; border: 1px solid #d7e2ee; border-radius: 12px; background: #e5edf5; }
-    .app-tab { min-height: 46px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 750; }
-    .app-tab.active { background: var(--maize); color: var(--navy); box-shadow: 0 3px 9px rgba(0,39,76,.13); }
-    .app-tab[data-view="new-entry-view"] { background: var(--navy); color: var(--maize); box-shadow: 0 3px 9px rgba(0,39,76,.16); }
-    .app-tab[data-view="new-entry-view"].active { background: var(--maize); color: var(--navy); }
+    .app-tabs { position: fixed; z-index: 60; bottom: calc(10px + env(safe-area-inset-bottom)); left: 50%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; width: min(460px, calc(100vw - 28px)); padding: 6px; transform: translateX(-50%); border: 1px solid rgba(255,255,255,.72); border-radius: 28px; background: rgba(255,255,255,.82); box-shadow: 0 10px 34px rgba(8,47,73,.2); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+    .app-tab { position: relative; isolation: isolate; display: flex; min-width: 0; min-height: 58px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; border-radius: 22px; background: transparent; color: #728196; font-size: 9px; font-weight: 750; transition: color .18s ease, transform .18s ease; }
+    .app-tab::before { position: absolute; inset: 2px; z-index: -1; transform: scale(.88); border-radius: 22px; background: #fff0b2; opacity: 0; transition: transform .2s ease, opacity .2s ease; content: ""; }
+    .app-tab.active { color: var(--navy); }
+    .app-tab.active::before { transform: scale(1); opacity: 1; }
+    .app-tab:active { transform: scale(.94); }
+    .app-tab svg { width: 20px; height: 20px; }
+    .app-tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .tab-panel[hidden] { display: none; }
     .log-card { max-width: 760px; margin: 0 auto; }
     .live-menu-card { width: 100%; }
     .entry-card { max-width: 760px; margin: 18px auto 0; }
+    .live-menu-details { max-width: 900px; margin: 18px auto 0; }
+    .live-menu-details > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 15px 18px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.82); color: var(--navy); font-size: 13px; font-weight: 750; cursor: pointer; list-style: none; }
+    .live-menu-details > summary::-webkit-details-marker { display: none; }
+    .live-menu-details > summary span { color: var(--blue); transition: transform .18s ease; }
+    .live-menu-details[open] > summary span { transform: rotate(180deg); }
+    .live-menu-details > article { margin-top: 10px; }
     .new-entry-content { max-width: 820px; margin: 0 auto; }
     .new-entry-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .new-entry-option { display: flex; flex-direction: column; align-items: flex-start; min-height: 178px; padding: 22px; border: 1px solid #d8e5f1; border-radius: 16px; background: linear-gradient(135deg, #fff, #f3f8fd); color: var(--navy); text-align: left; box-shadow: var(--shadow); }
@@ -265,7 +288,52 @@
     .selected-nutrient strong { display: block; color: var(--navy); font-size: 16px; }
     .selected-nutrient span { color: var(--muted); font-size: 10px; }
     .selected-food-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 0 18px 18px; }
-    .food-search-screen { position: fixed; inset: 0; z-index: 20; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: max(12px, env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom)); background: var(--canvas); }
+    .trend-content { max-width: 900px; margin: 0 auto; }
+    .trend-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 18px; }
+    .eyebrow { margin: 0 0 5px; color: #a17b00; font-size: 9px; font-weight: 850; letter-spacing: 1.2px; }
+    .trend-header h1, .pro-card h1 { margin: 0; color: var(--navy); font-size: 25px; letter-spacing: -.5px; }
+    .trend-header p:last-child { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .trend-empty { max-width: 540px; margin: 40px auto; padding: 36px 24px; text-align: center; }
+    .trend-empty[hidden], .trend-charts[hidden] { display: none; }
+    .trend-empty-icon { display: grid; width: 52px; height: 52px; place-items: center; margin: 0 auto 15px; border-radius: 17px; background: #edf6ff; color: var(--blue); font-size: 27px; }
+    .trend-empty h2 { margin: 0; color: var(--navy); font-size: 18px; }
+    .trend-empty p { max-width: 330px; margin: 8px auto 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .trend-charts { display: grid; gap: 15px; }
+    .trend-card { padding: 18px 20px; }
+    .trend-card-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .trend-card-heading h2 { margin: 0; color: var(--navy); font-size: 15px; }
+    .trend-card-heading p { margin: 4px 0 0; color: var(--muted); font-size: 10px; }
+    .trend-legend { color: var(--muted); font-size: 9px; font-weight: 700; }
+    .trend-legend::before, .trend-legend-row i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 3px; background: #2879bd; content: ""; }
+    .trend-chart { display: grid; grid-template-columns: repeat(7, minmax(36px, 1fr)); gap: 9px; min-height: 180px; margin-top: 14px; overflow-x: auto; }
+    .trend-day { display: flex; min-width: 36px; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; color: var(--muted); font-size: 9px; text-align: center; }
+    .trend-day-value { min-height: 13px; color: #53687b; font-size: 9px; font-weight: 700; white-space: nowrap; }
+    .trend-bar-track { display: flex; width: 100%; height: 128px; align-items: flex-end; overflow: hidden; border-radius: 7px; background: #f0f4f8; }
+    .trend-bar-track i { display: block; width: 100%; min-height: 0; border-radius: 7px 7px 0 0; background: linear-gradient(180deg, #64a7d8, #2879bd); transition: height .25s ease; }
+    .trend-legend-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 13px; color: var(--muted); font-size: 9px; }
+    .trend-legend-row span { display: inline-flex; align-items: center; }
+    .trend-legend-row i { margin: 0 5px 0 0; }
+    .trend-legend-row .protein-legend { background: #2879bd; }
+    .trend-legend-row .carbs-legend { background: #e7a900; }
+    .trend-legend-row .fat-legend { background: #d66c58; }
+    .macro-trend-day { gap: 6px; }
+    .macro-trend-bars { display: flex; width: 100%; height: 128px; align-items: flex-end; justify-content: center; gap: 3px; padding: 0 3px; border-radius: 7px; background: #f0f4f8; }
+    .macro-trend-bars i { width: 22%; min-height: 0; border-radius: 4px 4px 0 0; transition: height .25s ease; }
+    .macro-trend-bars .protein-legend { background: #2879bd; }
+    .macro-trend-bars .carbs-legend { background: #e7a900; }
+    .macro-trend-bars .fat-legend { background: #d66c58; }
+    .trend-note { margin: 13px 3px 0; color: var(--muted); font-size: 10px; text-align: center; }
+    .pro-card { max-width: 660px; margin: 10px auto; padding: clamp(24px, 6vw, 46px); text-align: center; background: radial-gradient(circle at 50% 0, #fff8d8, #fff 43%); }
+    .pro-mark { display: grid; width: 62px; height: 62px; place-items: center; margin: 0 auto 16px; border-radius: 20px; background: var(--navy); color: var(--maize); font-size: 34px; box-shadow: 0 10px 24px rgba(8,47,73,.18); }
+    .pro-card h1 { font-size: 30px; }
+    .pro-intro { max-width: 430px; margin: 10px auto 25px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .pro-features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; text-align: left; }
+    .pro-features > div { display: flex; min-height: 126px; flex-direction: column; align-items: flex-start; padding: 14px; border: 1px solid #e6ebf0; border-radius: 12px; background: rgba(255,255,255,.82); }
+    .pro-features > div > span { margin-bottom: 12px; color: #bd9000; font-size: 19px; }
+    .pro-features strong { color: var(--navy); font-size: 11px; }
+    .pro-features small { margin-top: 5px; color: var(--muted); font-size: 9px; line-height: 1.45; }
+    .coming-soon-badge { display: inline-block; margin-top: 20px; padding: 7px 12px; border-radius: 999px; background: #fff0b2; color: #745a11; font-size: 10px; font-weight: 800; }
+    .food-search-screen { position: fixed; inset: 0; z-index: 200; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: max(12px, env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom)); background: var(--canvas); }
     .food-search-screen[hidden] { display: none; }
     body.food-search-open { overflow: hidden; }
     .food-search-container { width: 100%; max-width: 760px; margin: 0 auto; }
@@ -296,7 +364,7 @@
     .closed-state .closed-icon { width: 9px; height: 9px; border-radius: 50%; background: #ce4843; box-shadow: 0 0 0 3px #f7d8d6; }
     .menu-list { padding-top: 6px; }
     @media (max-width: 850px) {
-      main { padding: 16px 20px 44px; }
+      main { padding: 16px 20px calc(120px + env(safe-area-inset-bottom)); }
       .overview { grid-template-columns: 1fr; }
       .calorie-card { min-height: 160px; }
       .macro-card { min-height: 150px; }
@@ -318,21 +386,27 @@
       .date-current { min-width: 136px; padding: 4px 8px; }
       .overview { gap: 12px; margin-bottom: 14px; }
       .card { border-radius: 13px; }
-      .app-tabs { position: sticky; top: 0; z-index: 1; margin-bottom: 13px; }
-      .app-tab { min-height: 48px; font-size: 14px; }
+      .app-tab { min-height: 56px; font-size: 9px; }
       .new-entry-options { grid-template-columns: minmax(0, 1fr); gap: 11px; }
       .new-entry-option { min-height: 130px; padding: 17px; }
       .new-entry-option-icon { width: 40px; height: 40px; margin-bottom: 11px; }
       .selected-food-fields { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+      .trend-header h1 { font-size: 22px; }
+      .trend-card { padding: 15px 12px; }
+      .trend-chart { gap: 5px; }
+      .trend-bar-track, .macro-trend-bars { height: 112px; }
+      .pro-card { padding: 25px 17px; }
+      .pro-features { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .pro-features > div { min-height: 0; display: grid; grid-template-columns: 30px minmax(0,1fr); align-items: center; padding: 12px; }
+      .pro-features > div > span { grid-row: span 2; margin: 0; }
       .selected-food-nutrition { gap: 5px; }
       .selected-nutrient { padding: 9px 4px; }
       .selected-nutrient strong { font-size: 14px; }
       .food-search-header { gap: 7px; }
       .food-search-header .primary-button { padding: 9px 10px; }
-      .micronutrient-link-row { justify-content: center; margin: -10px 0 15px; }
-      .micronutrient-link { width: 100%; justify-content: center; min-height: 40px; }
-      .micronutrient-drawer { max-height: min(90vh, 780px); max-height: min(90dvh, 780px); padding-right: 16px; padding-left: 16px; }
+      .micronutrient-drawer { padding-right: 16px; padding-left: 16px; }
       .micronutrient-header h2 { font-size: 18px; }
+      .macro-breakdown-grid { gap: 8px 10px; }
       .hall-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px 14px; }
       .hall-tab { min-height: 46px; font-size: 12px; }
       .hall-meal-status { min-height: 52px; flex-wrap: wrap; padding: 12px 14px 0; font-size: 14px; }
@@ -405,7 +479,7 @@
       .settings-grid input { min-height: 44px; font-size: 14px; }
       .primary-button { padding: 10px 14px; font-size: 12px; }
       .fine-print { margin-top: 16px; font-size: 11px; line-height: 1.6; }
-      .toast { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); left: 12px; padding: 14px 16px; font-size: 13px; text-align: center; }
+      .toast { right: 12px; bottom: calc(88px + env(safe-area-inset-bottom)); left: 12px; padding: 14px 16px; font-size: 13px; text-align: center; }
     }
     @media (max-width: 380px) {
       .top-right { display: none; }
@@ -433,69 +507,71 @@
   </header>
 
   <main>
-    <div class="page-heading">
-      <div class="date-navigation" role="group" aria-label="Choose a log date">
-        <button class="date-nav-button" id="previous-day" type="button" aria-label="Go to previous day" title="Previous day">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <button class="date-current" id="today-button" type="button" title="Return to today">
-          <span id="date-label" aria-live="polite">Today</span>
-          <small id="date-detail"></small>
-        </button>
-        <button class="date-nav-button" id="next-day" type="button" aria-label="Go to next day" title="Next day">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <button class="calendar-button" id="calendar-button" type="button" aria-label="Choose a specific date" title="Choose a date">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M16 3v4M8 3v4M3 10h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-        </button>
-        <input class="date-picker-input" id="log-date" type="date" aria-label="Choose log date" tabindex="-1">
-      </div>
-    </div>
-
-    <section class="overview" aria-label="Daily nutrition summary">
-      <article class="card calorie-card">
-        <div class="ring" id="calorie-ring">
-          <div class="ring-content"><strong id="calorie-percent">0%</strong><span>OF DAILY GOAL</span></div>
-        </div>
-        <div class="calorie-copy">
-          <div class="label">Calories consumed</div>
-          <h2><span id="calories-total">0</span> <span style="font-size:13px;font-weight:600;color:#718094">kcal</span></h2>
-          <p>Daily goal: <span id="calorie-goal-label">2,000</span> kcal</p>
-          <p class="remaining" id="calorie-remaining">2,000 kcal remaining</p>
-        </div>
-      </article>
-      <article class="card macro-card" aria-label="Macronutrient totals">
-        <div class="macro">
-          <div class="macro-top"><div class="macro-name"><span class="macro-icon">P</span>Protein</div><span class="macro-percent" id="protein-percent">0%</span></div>
-          <div class="macro-values"><strong id="protein-total">0g</strong><span>/ <span id="protein-goal-label">100</span>g</span></div>
-          <div class="bar"><i id="protein-bar"></i></div>
-        </div>
-        <div class="macro">
-          <div class="macro-top"><div class="macro-name"><span class="macro-icon">C</span>Carbs</div><span class="macro-percent" id="carbs-percent">0%</span></div>
-          <div class="macro-values"><strong id="carbs-total">0g</strong><span>/ <span id="carbs-goal-label">250</span>g</span></div>
-          <div class="bar"><i id="carbs-bar"></i></div>
-        </div>
-        <div class="macro">
-          <div class="macro-top"><div class="macro-name"><span class="macro-icon">F</span>Fat</div><span class="macro-percent" id="fat-percent">0%</span></div>
-          <div class="macro-values"><strong id="fat-total">0g</strong><span>/ <span id="fat-goal-label">70</span>g</span></div>
-          <div class="bar"><i id="fat-bar"></i></div>
-        </div>
-      </article>
-    </section>
-
-    <div class="micronutrient-link-row">
-      <button class="micronutrient-link" id="open-micronutrients" type="button" aria-haspopup="dialog" aria-controls="micronutrient-screen">
-        <span>View Micronutrients</span><span aria-hidden="true">›</span>
-      </button>
-    </div>
-
     <nav class="app-tabs" id="app-tabs" role="tablist" aria-label="App sections">
-      <button class="app-tab active" id="daily-tab" type="button" role="tab" aria-selected="true" aria-controls="daily-view" data-view="daily-view">Daily Log</button>
-      <button class="app-tab" id="new-entry-tab" type="button" role="tab" aria-selected="false" aria-controls="new-entry-view" data-view="new-entry-view">New Entry</button>
-      <button class="app-tab" id="menus-tab" type="button" role="tab" aria-selected="false" aria-controls="live-menus-view" data-view="live-menus-view">Live Menus</button>
+      <button class="app-tab active" id="daily-tab" type="button" role="tab" aria-selected="true" aria-controls="daily-view" data-view="daily-view">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="app-tab-label">Dashboard</span>
+      </button>
+      <button class="app-tab" id="trends-tab" type="button" role="tab" aria-selected="false" aria-controls="trends-view" data-view="trends-view">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V5m0 14h17M7 15l4-4 3 2 6-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 6h3v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="app-tab-label">Trends</span>
+      </button>
+      <button class="app-tab" id="scan-tab" type="button" role="tab" aria-selected="false" aria-controls="scan-view" data-view="scan-view">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5v14M7 5v14m3-14v14m3-14v14m2-14v14m3-14v14m2-14v14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="app-tab-label">Scan</span>
+      </button>
+      <button class="app-tab" id="pro-tab" type="button" role="tab" aria-selected="false" aria-controls="pro-view" data-view="pro-view">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="app-tab-label">MaizeCal Pro</span>
+      </button>
     </nav>
 
     <section class="tab-panel" id="daily-view" role="tabpanel" aria-labelledby="daily-tab">
+      <div class="page-heading">
+        <div class="date-navigation" role="group" aria-label="Choose a log date">
+          <button class="date-nav-button" id="previous-day" type="button" aria-label="Go to previous day" title="Previous day">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="date-current" id="today-button" type="button" title="Return to today">
+            <span id="date-label" aria-live="polite">Today</span>
+            <small id="date-detail"></small>
+          </button>
+          <button class="date-nav-button" id="next-day" type="button" aria-label="Go to next day" title="Next day">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="calendar-button" id="calendar-button" type="button" aria-label="Choose a specific date" title="Choose a date">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M16 3v4M8 3v4M3 10h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          </button>
+          <input class="date-picker-input" id="log-date" type="date" aria-label="Choose log date" tabindex="-1">
+        </div>
+      </div>
+      <section class="overview" aria-label="Daily nutrition summary">
+        <article class="card calorie-card">
+          <div class="ring" id="calorie-ring">
+            <div class="ring-content"><strong id="calorie-percent">0%</strong><span>OF DAILY GOAL</span></div>
+          </div>
+          <div class="calorie-copy">
+            <div class="label">Calories consumed</div>
+            <h2><span id="calories-total">0</span> <span style="font-size:13px;font-weight:600;color:#718094">kcal</span></h2>
+            <p>Daily goal: <span id="calorie-goal-label">2,000</span> kcal</p>
+            <p class="remaining" id="calorie-remaining">2,000 kcal remaining</p>
+          </div>
+        </article>
+        <button class="card macro-card breakdown-trigger" id="open-micronutrients" type="button" aria-haspopup="dialog" aria-controls="micronutrient-screen" aria-label="View complete nutrition breakdown">
+          <div class="macro">
+            <div class="macro-top"><div class="macro-name"><span class="macro-icon">P</span>Protein</div><span class="macro-percent" id="protein-percent">0%</span></div>
+            <div class="macro-values"><strong id="protein-total">0g</strong><span>/ <span id="protein-goal-label">100</span>g</span></div>
+            <div class="bar"><i id="protein-bar"></i></div>
+          </div>
+          <div class="macro">
+            <div class="macro-top"><div class="macro-name"><span class="macro-icon">C</span>Carbs</div><span class="macro-percent" id="carbs-percent">0%</span></div>
+            <div class="macro-values"><strong id="carbs-total">0g</strong><span>/ <span id="carbs-goal-label">250</span>g</span></div>
+            <div class="bar"><i id="carbs-bar"></i></div>
+          </div>
+          <div class="macro">
+            <div class="macro-top"><div class="macro-name"><span class="macro-icon">F</span>Fat</div><span class="macro-percent" id="fat-percent">0%</span></div>
+            <div class="macro-values"><strong id="fat-total">0g</strong><span>/ <span id="fat-goal-label">70</span>g</span></div>
+            <div class="bar"><i id="fat-bar"></i></div>
+          </div>
+          <span class="breakdown-hint">View breakdown <span aria-hidden="true">›</span></span>
+        </button>
+      </section>
       <article class="card section-card log-card">
         <div class="section-head">
           <div><h2 class="section-title">Today's log</h2><p class="section-subtitle" id="log-subtitle">Your meals, added as you go.</p></div>
@@ -533,12 +609,54 @@
         </div>
         <div class="menu-list" id="entry-menu-list"></div>
       </article>
+      <details class="live-menu-details" id="live-menus-view">
+        <summary>Browse full U-M Dining menus <span aria-hidden="true">⌄</span></summary>
+        <article class="card section-card live-menu-card">
+          <div class="section-head">
+            <div><h2 class="section-title">Live menus</h2><p class="section-subtitle" id="menu-subtitle">Today's menu for each dining hall.</p></div>
+            <div class="menu-actions">
+              <button class="sync-button" id="sync-button" type="button">↻ <span>Refresh menu</span></button>
+              <a class="sync-button" href="https://dining.umich.edu/menus-locations/dining-halls/" target="_blank" rel="noopener noreferrer" id="official-menu-button">↗ <span>Official menu</span></a>
+            </div>
+          </div>
+          <div class="hall-tabs" id="hall-tabs" role="tablist" aria-label="Dining halls"></div>
+          <div class="hall-meal-status" id="hall-meal-status" aria-live="polite"></div>
+          <div class="source-note"><span>i</span><span>Menu items and nutrition come from U-M's published dining information. Menu offerings can change; verify details at the <a href="https://dining.umich.edu/menus-locations/dining-halls/" target="_blank" rel="noopener noreferrer">official U-M menu ↗</a>.</span></div>
+          <div class="status" id="menu-status" role="status" aria-live="polite"></div>
+          <div class="menu-list" id="menu-list"></div>
+        </article>
+      </details>
     </section>
 
-    <section class="tab-panel" id="new-entry-view" role="tabpanel" aria-labelledby="new-entry-tab" hidden>
+    <section class="tab-panel" id="trends-view" role="tabpanel" aria-labelledby="trends-tab" hidden>
+      <div class="trend-content">
+        <header class="trend-header">
+          <div><p class="eyebrow">YOUR PROGRESS</p><h1>Nutrition Trends</h1><p id="trend-date-range">Your recent daily history</p></div>
+        </header>
+        <div class="trend-empty card" id="trend-empty" hidden>
+          <div class="trend-empty-icon" aria-hidden="true">↗</div>
+          <h2>Build your trends</h2>
+          <p>Log food on at least two different days to see your calorie and macro history here.</p>
+        </div>
+        <div class="trend-charts" id="trend-charts" hidden>
+          <article class="card trend-card">
+            <div class="trend-card-heading"><div><h2>Daily Calories</h2><p>Last 7 days</p></div><span class="trend-legend calorie-legend">Calories</span></div>
+            <div class="trend-chart" id="calorie-trend-chart" role="img" aria-label="Daily calorie history"></div>
+          </article>
+          <article class="card trend-card">
+            <div class="trend-card-heading"><div><h2>Macro History</h2><p>Daily grams · last 7 days</p></div></div>
+            <div class="trend-legend-row"><span><i class="protein-legend"></i>Protein</span><span><i class="carbs-legend"></i>Carbs</span><span><i class="fat-legend"></i>Fat</span></div>
+            <div class="trend-chart macro-trend-chart" id="macro-trend-chart" role="img" aria-label="Daily protein, carbohydrate, and fat history"></div>
+          </article>
+        </div>
+        <p class="trend-note">Trends are calculated from foods saved in this browser.</p>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="scan-view" role="tabpanel" aria-labelledby="scan-tab" hidden>
       <div class="new-entry-content">
         <div class="section-head card" style="margin-bottom:16px;border-radius:14px">
-          <div><h2 class="section-title">Create a new entry</h2><p class="section-subtitle">Scan a package or search the food database to add nutrition to your log.</p></div>
+          <div><h2 class="section-title">Scan or search</h2><p class="section-subtitle">Scan a package barcode or find foods in the USDA database.</p></div>
         </div>
         <div class="new-entry-options">
           <button class="new-entry-option primary" id="new-entry-scan" type="button">
@@ -577,20 +695,18 @@
       </div>
     </section>
 
-    <section class="tab-panel" id="live-menus-view" role="tabpanel" aria-labelledby="menus-tab" hidden>
-      <article class="card section-card live-menu-card">
-        <div class="section-head">
-          <div><h2 class="section-title">Live menus</h2><p class="section-subtitle" id="menu-subtitle">Today's menu for each dining hall.</p></div>
-          <div class="menu-actions">
-            <button class="sync-button" id="sync-button" type="button">↻ <span>Refresh menu</span></button>
-            <a class="sync-button" href="https://dining.umich.edu/menus-locations/dining-halls/" target="_blank" rel="noopener noreferrer" id="official-menu-button">↗ <span>Official menu</span></a>
-          </div>
+    <section class="tab-panel" id="pro-view" role="tabpanel" aria-labelledby="pro-tab" hidden>
+      <article class="card pro-card">
+        <div class="pro-mark" aria-hidden="true">✦</div>
+        <p class="eyebrow">MAIZECAL PRO</p>
+        <h1>Coming Soon</h1>
+        <p class="pro-intro">More ways to understand your nutrition, built around the foods you actually eat.</p>
+        <div class="pro-features">
+          <div><span aria-hidden="true">⌁</span><strong>Deeper trends</strong><small>See patterns across weeks and months.</small></div>
+          <div><span aria-hidden="true">◈</span><strong>Nutrition insights</strong><small>Understand how daily choices add up.</small></div>
+          <div><span aria-hidden="true">✧</span><strong>Personal goals</strong><small>More flexible targets and progress views.</small></div>
         </div>
-        <div class="hall-tabs" id="hall-tabs" role="tablist" aria-label="Dining halls"></div>
-        <div class="hall-meal-status" id="hall-meal-status" aria-live="polite"></div>
-        <div class="source-note"><span>i</span><span>Menu items and nutrition come from U-M's published dining information. Menu offerings can change; verify details at the <a href="https://dining.umich.edu/menus-locations/dining-halls/" target="_blank" rel="noopener noreferrer">official U-M menu ↗</a>.</span></div>
-        <div class="status" id="menu-status" role="status" aria-live="polite"></div>
-        <div class="menu-list" id="menu-list"></div>
+        <span class="coming-soon-badge">Coming soon</span>
       </article>
     </section>
 
@@ -598,15 +714,16 @@
   </main>
   <section class="micronutrient-overlay" id="micronutrient-screen" role="dialog" aria-modal="true" aria-labelledby="micronutrient-heading" hidden>
     <div class="micronutrient-drawer">
-      <div class="micronutrient-handle" aria-hidden="true"></div>
       <header class="micronutrient-header">
         <div>
-          <h2 id="micronutrient-heading">Micronutrients</h2>
+          <h2 id="micronutrient-heading">Nutrition Breakdown</h2>
           <p id="micronutrient-date">Daily totals</p>
         </div>
-        <button class="micronutrient-close" id="close-micronutrients" type="button" aria-label="Close micronutrients">×</button>
+        <button class="micronutrient-close" id="close-micronutrients" type="button" aria-label="Back to dashboard">‹ Back</button>
       </header>
+      <div class="macro-breakdown" id="macro-breakdown"></div>
       <p class="micronutrient-note">Based on logged foods with available data. Missing micronutrient fields count as 0.</p>
+      <h3 class="micronutrient-content-heading">Micronutrient Totals</h3>
       <div class="micronutrient-content" id="micronutrient-content"></div>
     </div>
   </section>
@@ -1528,7 +1645,7 @@
       }
       function renderSummary() {
         const sum = totals(currentEntries());
-        renderMicronutrients(sum.micros);
+        renderNutritionBreakdown(sum);
         const caloriePct = percent(sum.calories, state.goals.calories);
         $("calories-total").textContent = sum.calories.toLocaleString();
         $("calorie-goal-label").textContent = state.goals.calories.toLocaleString();
@@ -1552,11 +1669,6 @@
         });
       }
       function renderMicronutrients(micros) {
-        $("micronutrient-date").textContent = new Date(state.date + "T12:00:00").toLocaleDateString(undefined, {
-          weekday: "long",
-          month: "short",
-          day: "numeric"
-        });
         const normalized = normalizeMicronutrients(micros);
         const groups = [...new Set(micronutrientDefinitions.map(item => item.group))];
         $("micronutrient-content").innerHTML = groups.map(group => {
@@ -1578,6 +1690,79 @@
           return `<section class="micronutrient-group"><h3>${group}</h3>${rows}</section>`;
         }).join("");
       }
+      function renderNutritionBreakdown(dailyTotals) {
+        $("micronutrient-date").textContent = new Date(state.date + "T12:00:00").toLocaleDateString(undefined, {
+          weekday: "long",
+          month: "short",
+          day: "numeric"
+        });
+        const macroDefinitions = [
+          { key: "calories", label: "Calories", unit: "kcal", goal: state.goals.calories },
+          { key: "protein", label: "Protein", unit: "g", goal: state.goals.protein },
+          { key: "carbs", label: "Carbs", unit: "g", goal: state.goals.carbs },
+          { key: "fat", label: "Fat", unit: "g", goal: state.goals.fat }
+        ];
+        $("macro-breakdown").innerHTML = `<h3>Macro Totals</h3><div class="macro-breakdown-grid">${macroDefinitions.map(item => {
+          const value = Number(dailyTotals[item.key]) || 0;
+          const ratio = item.goal > 0 ? value / item.goal : 0;
+          const current = item.key === "calories" ? Math.round(value).toLocaleString() : formatMicronutrient(value, item.unit);
+          const goal = item.key === "calories" ? Number(item.goal).toLocaleString() : formatMicronutrient(item.goal, item.unit);
+          const progress = Math.round(ratio * 100);
+          return `<div class="macro-breakdown-item"><div class="macro-breakdown-head"><span>${item.label}</span><strong>${current} / ${goal} ${item.unit}</strong></div><div class="macro-breakdown-track" role="progressbar" aria-label="${item.label} progress" aria-valuemin="0" aria-valuemax="${item.goal}" aria-valuenow="${Math.min(value, item.goal)}"><i style="width:${Math.min(progress, 100)}%"></i></div><small>${progress}% of goal</small></div>`;
+        }).join("")}</div>`;
+        renderMicronutrients(dailyTotals.micros);
+      }
+      function renderTrends() {
+        const selectedDate = new Date(state.date + "T12:00:00");
+        const days = Array.from({ length: 7 }, (_, index) => {
+          const date = new Date(selectedDate);
+          date.setDate(selectedDate.getDate() - (6 - index));
+          const key = localDateString(date);
+          const entries = Array.isArray(state.logs[key]) ? state.logs[key] : [];
+          return {
+            key,
+            label: date.toLocaleDateString(undefined, { weekday: "short" }),
+            entries,
+            totals: totals(entries)
+          };
+        });
+        const loggedDays = days.filter(day => day.entries.length > 0);
+        const firstDate = new Date(days[0].key + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
+        const lastDate = new Date(days[6].key + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
+        $("trend-date-range").textContent = `${firstDate} – ${lastDate}`;
+        const hasHistory = loggedDays.length >= 2;
+        $("trend-empty").hidden = hasHistory;
+        $("trend-charts").hidden = !hasHistory;
+        if (!hasHistory) return;
+
+        const maxCalories = Math.max(state.goals.calories, ...days.map(day => day.totals.calories), 1);
+        $("calorie-trend-chart").innerHTML = days.map(day => {
+          const value = Math.round(day.totals.calories);
+          const height = value > 0 ? Math.max(2, value / maxCalories * 100) : 0;
+          return `<div class="trend-day" title="${day.key}: ${value.toLocaleString()} kcal"><span class="trend-day-value">${value >= 1000 ? (value / 1000).toFixed(1).replace(/\.0$/, "") + "k" : value}</span><div class="trend-bar-track"><i style="height:${height}%"></i></div><span>${day.label}</span></div>`;
+        }).join("");
+
+        const macroKeys = [
+          { key: "protein", color: "protein-legend" },
+          { key: "carbs", color: "carbs-legend" },
+          { key: "fat", color: "fat-legend" }
+        ];
+        const maxMacro = Math.max(
+          state.goals.protein,
+          state.goals.carbs,
+          state.goals.fat,
+          ...days.flatMap(day => macroKeys.map(macro => day.totals[macro.key])),
+          1
+        );
+        $("macro-trend-chart").innerHTML = days.map(day => {
+          const bars = macroKeys.map(macro => {
+            const value = day.totals[macro.key];
+            const height = value > 0 ? Math.max(2, value / maxMacro * 100) : 0;
+            return `<i class="${macro.color}" style="height:${height}%" title="${macro.key}: ${formatMicronutrient(value, "g")} g"></i>`;
+          }).join("");
+          return `<div class="trend-day macro-trend-day" title="${day.key}"><div class="trend-day-value">${day.label}</div><div class="macro-trend-bars">${bars}</div><span>${day.key.slice(5)}</span></div>`;
+        }).join("");
+      }
       function lockMicronutrientBackground() {
         if (micronutrientScrollLocked) return;
         micronutrientScrollY = window.scrollY;
@@ -1590,7 +1775,7 @@
         const overlay = $("micronutrient-screen");
         if (!overlay.hidden) return;
         clearTimeout(micronutrientCloseTimer);
-        renderMicronutrients(totals(currentEntries()).micros);
+        renderNutritionBreakdown(totals(currentEntries()));
         overlay.classList.remove("closing");
         overlay.hidden = false;
         lockMicronutrientBackground();
@@ -1751,6 +1936,7 @@
       function render() {
         renderDateNavigation();
         renderSummary();
+        renderTrends();
         renderHallTabs();
         renderMenu();
         renderLog();
@@ -1899,7 +2085,7 @@
       }
       async function activateAppTab(button) {
         if (!button) return false;
-        if (button.dataset.view !== "new-entry-view" && !await stopBarcodeScanner()) return false;
+        if (button.dataset.view !== "scan-view" && !await stopBarcodeScanner()) return false;
         document.querySelectorAll(".app-tab").forEach(tab => {
           const active = tab === button;
           tab.classList.toggle("active", active);
@@ -1908,7 +2094,6 @@
         document.querySelectorAll(".tab-panel").forEach(panel => {
           panel.hidden = panel.id !== button.dataset.view;
         });
-        if (button.dataset.view === "live-menus-view") loadLiveMenu(false);
         return true;
       }
       $("app-tabs").addEventListener("click", async event => {
@@ -2033,7 +2218,7 @@
         }
       }, { passive: false });
       $("custom-barcode-search").addEventListener("click", async () => {
-        if (await activateAppTab($("new-entry-tab"))) await openFoodSearch();
+        if (await activateAppTab($("scan-tab"))) await openFoodSearch();
       });
       window.addEventListener("popstate", () => {
         if (!$("micronutrient-screen").hidden) closeMicronutrientDrawer(true);
