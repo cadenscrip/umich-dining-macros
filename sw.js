@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "maizecal-shell-v5";
+const CACHE_NAME = "maizecal-shell-v6";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -38,6 +38,21 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin || !SHELL_PATHS.has(url.pathname)) return;
 
   event.respondWith((async () => {
+    if (url.pathname === "/" || url.pathname === "/index.html") {
+      try {
+        const response = await fetch(request, { cache: "no-store" });
+        if (response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch (error) {
+        const cached = await caches.match(request, { ignoreSearch: true });
+        if (cached) return cached;
+        throw error;
+      }
+    }
+
     const cached = await caches.match(request, { ignoreSearch: true });
     if (cached) return cached;
 

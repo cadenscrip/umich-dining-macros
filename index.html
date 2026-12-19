@@ -133,6 +133,8 @@
     .scanner-manual-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; width: min(88vw, 340px); }
     .scanner-manual-form .field { min-height: 46px; font-size: 14px; }
     .scanner-manual-form .primary-button { min-width: 84px; padding: 10px 12px; font-size: 12px; }
+    .barcode-lookup-diagnostics { width: min(88vw, 340px); margin: 8px 0 0; color: #b7c5d3; font-size: 10px; line-height: 1.45; overflow-wrap: anywhere; }
+    .barcode-lookup-diagnostics[hidden] { display: none; }
     .scanner-manual-note { width: min(88vw, 340px); margin: 8px 0 0; color: #b7c5d3; font-size: 11px; line-height: 1.4; }
     .scanner-diagnostics { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: min(88vw, 340px); margin-top: 10px; color: #aebdcb; font-size: 9px; }
     .scanner-diagnostics span { min-width: 0; overflow-wrap: anywhere; }
@@ -756,6 +758,7 @@
         <input class="field" id="manual-barcode" type="text" maxlength="120" autocomplete="off" placeholder="Enter barcode or QR text" aria-label="Enter barcode or QR code manually">
         <button class="primary-button" id="submit-manual-barcode" type="submit">Look up</button>
       </form>
+      <p class="barcode-lookup-diagnostics" id="barcode-lookup-diagnostics" role="status" aria-live="polite" hidden></p>
       <p class="scanner-manual-note">Camera unavailable? Enter the barcode or QR text above.</p>
     </div>
   </section>
@@ -1115,7 +1118,7 @@
         return String(product?.name || product?.product_name_en || product?.product_name || product?.generic_name || "").trim();
       }
       function getSearchFoodNutrition(product) {
-        if (!product || !["USDA", "Brand"].includes(product.source)) return null;
+        if (!product || !["USDA", "Brand", "Open Food Facts"].includes(product.source)) return null;
         const values = {
           calories: Number(product.calories),
           protein: Number(product.protein),
@@ -1126,9 +1129,9 @@
         const micros = normalizeMicronutrients(product.micros);
         const servingSize = Number(product.servingSize);
         const servingUnit = String(product.servingUnit || "g").trim();
-        const serving = Number.isFinite(servingSize) && servingSize > 0
+        const serving = String(product.servingLabel || "").trim() || (Number.isFinite(servingSize) && servingSize > 0
           ? `${servingSize} ${servingUnit}`.trim()
-          : `100 ${servingUnit}`;
+          : `100 ${servingUnit}`);
         return { ...values, micros, servingSize: serving };
       }
       function formatNutritionValue(name, value) {
@@ -1172,7 +1175,7 @@
       }
       function selectFood(product) {
         const name = getFoodName(product);
-        const nutrition = ["USDA", "Brand"].includes(product.source)
+        const nutrition = ["USDA", "Brand", "Open Food Facts"].includes(product.source)
           ? getSearchFoodNutrition(product)
           : extractFoodNutrition(product);
         if (!name || !nutrition) {
@@ -1329,137 +1332,9 @@
         else if (/^0\d{12}$/.test(code)) candidates.push(code.slice(1));
         return [...new Set(candidates)];
       }
-      function barcodeLookupFailure(kind, reason, url, error) {
-        return { kind, reason, url, error };
-      }
-      async function requestOpenFoodFactsProduct(code, version) {
-        const url = `https://world.openfoodfacts.org/api/${version}/product/${encodeURIComponent(code)}.json`;
-        if (typeof AbortController !== "function") {
-          return {
-            product: null,
-            failure: barcodeLookupFailure(
-              "network",
-              "Barcode lookup is unavailable because request timeouts are unsupported in this browser",
-              url,
-              new Error("AbortController is unavailable.")
-            )
-          };
-        }
-        const controller = new AbortController();
-        const timeoutId = window.setTimeout(() => controller.abort(), 8000);
-        try {
-          const response = await fetch(url, {
-            headers: { Accept: "application/json" },
-            signal: controller.signal
-          });
-          if (response.status === 404) {
-            return {
-              product: null,
-              failure: barcodeLookupFailure("not-found", "Not found in Open Food Facts", url, new Error("HTTP 404"))
-            };
-          }
-          if (response.status === 429) {
-            return {
-              product: null,
-              failure: barcodeLookupFailure("rate-limited", "Rate limited (HTTP 429)", url, new Error("HTTP 429"))
-            };
-          }
-          if (!response.ok) {
-            return {
-              product: null,
-              failure: barcodeLookupFailure(
-                "http",
-                `Open Food Facts returned HTTP ${response.status}`,
-                url,
-                new Error(`HTTP ${response.status}`)
-              )
-            };
-          }
-          const body = await response.text();
-          let result;
-          try {
-            result = JSON.parse(body);
-          } catch (error) {
-            return {
-              product: null,
-              failure: barcodeLookupFailure(
-                "non-json",
-                `Open Food Facts returned a non-JSON response (HTTP ${response.status})`,
-                url,
-                error
-              )
-            };
-          }
-          const product = result?.product;
-          if (Number(result?.status) === 1 && product && typeof product === "object" && !Array.isArray(product)) {
-            return { product: { ...product, code: product.code || code }, failure: null, url };
-          }
-          return {
-            product: null,
-            failure: barcodeLookupFailure(
-              "not-found",
-              "Not found in Open Food Facts",
-              url,
-              new Error(`Open Food Facts status was ${String(result?.status)} or product data was missing.`)
-            )
-          };
-        } catch (error) {
-          const timedOut = error?.name === "AbortError";
-          return {
-            product: null,
-            failure: barcodeLookupFailure(
-              timedOut ? "timeout" : "network",
-              timedOut ? "Request timed out" : "Network error contacting Open Food Facts",
-              url,
-              error
-            )
-          };
-        } finally {
-          window.clearTimeout(timeoutId);
-        }
-      }
-      function barcodeFailurePriority(failure) {
-        return { "not-found": 0, "non-json": 2, http: 2, network: 3, timeout: 3, "rate-limited": 4 }[failure?.kind] || 0;
-      }
-      async function findOpenFoodFactsProduct(rawCode) {
-        const candidates = barcodeLookupCandidates(rawCode);
-        const testedCodes = [];
-        let bestFailure = null;
-        if (!candidates.length) {
-          return {
-            product: null,
-            failure: barcodeLookupFailure(
-              "not-found",
-              "No digits found in barcode",
-              null,
-              new Error("The normalized barcode contains no digits.")
-            ),
-            testedCodes
-          };
-        }
-        for (const code of candidates) {
-          testedCodes.push(code);
-          for (const version of ["v2", "v0"]) {
-            const result = await requestOpenFoodFactsProduct(code, version);
-            if (result.product) return { ...result, testedCodes };
-            if (result.failure?.kind === "rate-limited") {
-              return { ...result, testedCodes };
-            }
-            if (!bestFailure || barcodeFailurePriority(result.failure) > barcodeFailurePriority(bestFailure)) {
-              bestFailure = result.failure;
-            }
-          }
-        }
-        return {
-          product: null,
-          failure: bestFailure || barcodeLookupFailure(
-            "not-found",
-            "Not found in Open Food Facts",
-            null,
-            new Error("No matching Open Food Facts product was found.")
-          ),
-          testedCodes
-        };
+      function barcodeFallbackMessage(diagnostic) {
+        return diagnostic + (/[.!?]$/.test(diagnostic) ? " " : ". ") +
+          "Enter macros or switch to USDA search.";
       }
       function partialBarcodeNutrition(product) {
         const perServing = openFoodFactsNutritionAtSuffix(product, "serving");
@@ -1522,52 +1397,91 @@
           setFoodLookupStatus("The scanner did not return a barcode or QR code.", true);
           return;
         }
-        const testedCodes = barcodeLookupCandidates(barcode);
-        setFoodLookupStatus(`Looking up normalized barcode ${barcode || "(no digits found)"}...`);
-        let result;
+        const candidateCodes = barcodeLookupCandidates(barcode);
+        const diagnosticElement = $("barcode-lookup-diagnostics");
+        const formatDiagnostic = result => [
+          `HTTP ${result.httpStatus ?? "unavailable"}`,
+          `source: ${result.source || "Unknown"}`,
+          `codeTried: ${(Array.isArray(result.codeTried) ? result.codeTried : candidateCodes).join(", ") || "none"}`,
+          `error: ${result.error || (result.found ? "none" : "No matching product was returned.")}`
+        ].join(" · ");
+        const pending = {
+          found: false,
+          source: "Pending",
+          codeTried: candidateCodes,
+          httpStatus: "pending",
+          error: "Looking up barcode…"
+        };
+        diagnosticElement.textContent = formatDiagnostic(pending);
+        diagnosticElement.hidden = false;
+        setFoodLookupStatus("Looking up barcode through the secure server endpoint...");
+        const controller = new AbortController();
+        const timeoutId = window.setTimeout(() => controller.abort(), 18000);
+        let endpointHttpStatus = null;
         try {
-          result = await findOpenFoodFactsProduct(barcode);
-        } catch (error) {
-          const failure = barcodeLookupFailure(
-            "network",
-            "Network error contacting Open Food Facts",
-            null,
-            error
-          );
-          console.error("Open Food Facts barcode lookup failed:", { error, url: null, normalizedCode: barcode });
-          result = { product: null, failure, testedCodes };
-        }
-        const codesTested = result.testedCodes || testedCodes;
-        const testedLabel = codesTested.length ? codesTested.join(", ") : "none";
-        if (result.product) {
-          try {
-            if (selectFood(result.product)) return;
-          } catch (error) {
-            console.error("Open Food Facts product could not be prepared for logging:", {
-              error,
-              url: result.url,
-              normalizedCode: barcode
-            });
-          }
-        }
-        const reason = result.product
-          ? "Product found, but nutrition data is incomplete in Open Food Facts"
-          : result.failure?.reason || "Not found in Open Food Facts";
-        const failureMessage = `${reason} (normalized code tested: ${testedLabel})`;
-        setFoodLookupStatus(failureMessage, true);
-        if (result.failure) {
-          console.error("Open Food Facts barcode lookup failed:", {
-            error: result.failure.error,
-            url: result.failure.url,
-            normalizedCode: barcode,
-            testedCodes: codesTested
+          const response = await fetch(`/api/barcode?code=${encodeURIComponent(rawBarcode)}`, {
+            headers: { Accept: "application/json" },
+            signal: controller.signal
           });
+          endpointHttpStatus = response.status;
+          let result;
+          try {
+            result = await response.json();
+          } catch {
+            throw new Error(`Barcode endpoint returned invalid JSON (HTTP ${response.status}).`);
+          }
+          if (!result || typeof result !== "object" || typeof result.found !== "boolean") {
+            throw new Error(`Barcode endpoint returned an invalid response (HTTP ${response.status}).`);
+          }
+          if (!Object.prototype.hasOwnProperty.call(result, "httpStatus")) {
+            result.httpStatus = response.status;
+          }
+          if (result.found && !result.item) {
+            result.error = result.error || "Barcode service returned no item.";
+          }
+          diagnosticElement.textContent = formatDiagnostic(result);
+          diagnosticElement.hidden = false;
+          if (result.found && result.item) {
+            if (selectFood(result.item)) {
+              setFoodLookupStatus(formatDiagnostic(result));
+              return;
+            }
+            result.error = result.error || "The returned item did not contain usable macros.";
+          }
+          const failureMessage = formatDiagnostic(result);
+          setFoodLookupStatus(failureMessage, true);
+          await openBarcodeCustomEntry(
+            barcode || rawBarcode,
+            null,
+            barcodeFallbackMessage(failureMessage)
+          );
+        } catch (error) {
+          const errorMessage = error?.name === "AbortError"
+            ? "Barcode service request timed out."
+            : String(error?.message || "Barcode service request failed.");
+          const result = {
+            found: false,
+            source: "None",
+            codeTried: candidateCodes,
+            httpStatus: endpointHttpStatus ?? "unavailable",
+            error: errorMessage
+          };
+          diagnosticElement.textContent = formatDiagnostic(result);
+          diagnosticElement.hidden = false;
+          setFoodLookupStatus(formatDiagnostic(result), true);
+          console.error("Server-side barcode lookup failed:", {
+            error,
+            endpoint: "/api/barcode",
+            codeTried: candidateCodes
+          });
+          await openBarcodeCustomEntry(
+            barcode || rawBarcode,
+            null,
+            barcodeFallbackMessage(formatDiagnostic(result))
+          );
+        } finally {
+          window.clearTimeout(timeoutId);
         }
-        await openBarcodeCustomEntry(
-          barcode || rawBarcode,
-          result.product || null,
-          failureMessage + ". Enter macros or switch to USDA search."
-        );
       }
       async function handleBarcodeDetected(decodedText) {
         try {
