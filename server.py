@@ -43,12 +43,50 @@ def nutrition_value(pattern, text):
     return float(match.group(1).replace(",", ""))
 
 
+MICRONUTRIENT_PATTERNS = {
+    "fiber": (r"\bDietary\s+Fiber\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*(g|mg|mcg|µg|ug)\b", "g"),
+    "sugar": (r"\bTotal\s+Sugars?\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*(g|mg|mcg|µg|ug)\b", "g"),
+    "saturatedFat": (r"\bSaturated\s+Fat\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*(g|mg|mcg|µg|ug)\b", "g"),
+    "sodium": (r"\bSodium\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*(g|mg|mcg|µg|ug)\b", "mg"),
+    "potassium": (r"\bPotassium\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*(g|mg|mcg|µg|ug)\b", "mg"),
+    "calcium": (r"\bCalcium\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*(g|mg|mcg|µg|ug)\b", "mg"),
+    "iron": (r"\bIron\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*(g|mg|mcg|µg|ug)\b", "mg"),
+    "vitaminD": (r"\bVitamin\s+D\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*(g|mg|mcg|µg|ug)\b", "mcg"),
+    "vitaminC": (r"\bVitamin\s+C\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*(g|mg|mcg|µg|ug)\b", "mg"),
+    "magnesium": (r"\bMagnesium\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*(g|mg|mcg|µg|ug)\b", "mg"),
+    "zinc": (r"\bZinc\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*(g|mg|mcg|µg|ug)\b", "mg"),
+    "vitaminB12": (r"\bVitamin\s+B-?12\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*(g|mg|mcg|µg|ug)\b", "mcg"),
+}
+GRAMS_PER_UNIT = {"g": 1.0, "mg": 0.001, "mcg": 0.000001}
+
+
+def parse_micronutrients(text):
+    micros = {}
+    for key, (pattern, target_unit) in MICRONUTRIENT_PATTERNS.items():
+        match = re.search(pattern, text, re.IGNORECASE)
+        if not match:
+            micros[key] = 0
+            continue
+        value = float(match.group(2).replace(",", ""))
+        if match.group(1) and value == 1:
+            value = 0.5
+        source_unit = match.group(3).lower().replace("µ", "u")
+        if source_unit in ("ug", "mcg"):
+            source_unit = "mcg"
+        elif source_unit not in GRAMS_PER_UNIT:
+            micros[key] = 0
+            continue
+        micros[key] = value * GRAMS_PER_UNIT[source_unit] / GRAMS_PER_UNIT[target_unit]
+    return micros
+
+
 def parse_nutrition(text):
     facts = {
         "calories": nutrition_value(r"\bCalories\s*([0-9][0-9,]*)", text),
         "fat": nutrition_value(r"\bTotal\s+Fat\s*([0-9]+(?:\.[0-9]+)?)\s*g\b", text),
         "carbs": nutrition_value(r"\bTotal\s+Carbohydrate\s*([0-9]+(?:\.[0-9]+)?)\s*g\b", text),
         "protein": nutrition_value(r"\bProtein\s*([0-9]+(?:\.[0-9]+)?)\s*g\b", text),
+        "micros": parse_micronutrients(text),
     }
     serving = re.search(
         r"\bServing\s+Size\s*(.+?)\s*Amount\s+Per\s+Serving\b",
@@ -156,6 +194,7 @@ class DiningMenuParser(HTMLParser):
                 "protein": facts["protein"],
                 "carbs": facts["carbs"],
                 "fat": facts["fat"],
+                "micros": facts["micros"],
                 "servingSize": facts["servingSize"],
                 "source": "live",
             }

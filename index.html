@@ -81,6 +81,10 @@
     .macro:nth-child(2) .bar > i { background: #e7a900; }
     .macro:nth-child(3) .macro-icon { background: #d66c58; }
     .macro:nth-child(3) .bar > i { background: #d66c58; }
+    .micronutrient-link-row { display: flex; justify-content: flex-end; margin: -11px 0 18px; }
+    .micronutrient-link { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border: 1px solid #dbe5ed; border-radius: 999px; background: rgba(255,255,255,.82); color: #647587; font-size: 11px; font-weight: 700; }
+    .micronutrient-link:hover { border-color: #b7cde0; background: #fff; color: var(--navy); }
+    .micronutrient-link span:last-child { color: var(--blue); font-size: 16px; line-height: 1; }
     .content-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(310px, .85fr); gap: 18px; align-items: start; }
     .section-card { overflow: hidden; }
     .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 20px 21px 17px; border-bottom: 1px solid var(--line); background: linear-gradient(105deg, #f3f8fd, #fff 78%); }
@@ -131,6 +135,35 @@
     .scanner-manual-note { width: min(88vw, 340px); margin: 8px 0 0; color: #b7c5d3; font-size: 11px; line-height: 1.4; }
     html.scanner-open { overflow: hidden; }
     body.scanner-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; }
+    .micronutrient-overlay { position: fixed; inset: 0; z-index: 950; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; overscroll-behavior: none; background: rgba(3,15,27,.56); }
+    .micronutrient-overlay[hidden] { display: none; }
+    .micronutrient-overlay:not([hidden]) { animation: micronutrient-backdrop-in .22s ease-out both; }
+    .micronutrient-overlay.closing { animation: micronutrient-backdrop-out .2s ease-in both; }
+    .micronutrient-drawer { display: flex; flex-direction: column; width: min(100%, 760px); max-height: min(88vh, 780px); max-height: min(88dvh, 780px); padding: 10px 20px calc(18px + env(safe-area-inset-bottom)); overflow: hidden; border-radius: 20px 20px 0 0; background: #fff; box-shadow: 0 -12px 48px rgba(0,0,0,.22); animation: micronutrient-drawer-in .24s cubic-bezier(.2,.8,.2,1) both; will-change: transform, opacity; }
+    .micronutrient-overlay.closing .micronutrient-drawer { animation: micronutrient-drawer-out .2s ease-in both; }
+    .micronutrient-handle { flex: 0 0 auto; width: 38px; height: 4px; margin: 0 auto 12px; border-radius: 5px; background: #d9e0e7; }
+    .micronutrient-header { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+    .micronutrient-header h2 { margin: 0; color: var(--navy); font-size: 19px; }
+    .micronutrient-header p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .micronutrient-close { display: grid; flex: 0 0 42px; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 12px; background: #edf3f8; color: var(--navy); font-size: 24px; }
+    .micronutrient-note { flex: 0 0 auto; margin: 11px 0 5px; color: #7a8794; font-size: 10px; line-height: 1.45; }
+    .micronutrient-content { min-height: 0; overflow-y: auto; overscroll-behavior: none; -webkit-overflow-scrolling: touch; padding: 0 2px 6px; }
+    .micronutrient-group { padding-top: 12px; }
+    .micronutrient-group h3 { margin: 0 0 10px; color: var(--navy); font-size: 13px; }
+    .micronutrient-item { margin-bottom: 12px; }
+    .micronutrient-item-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 5px; }
+    .micronutrient-item-head span { color: var(--ink); font-size: 11px; font-weight: 650; }
+    .micronutrient-item-head strong { color: #526579; font-size: 10px; font-weight: 700; text-align: right; }
+    .micronutrient-track { height: 6px; overflow: hidden; border-radius: 99px; background: #edf1f5; }
+    .micronutrient-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #2879bd, #64a7d8); }
+    .micronutrient-track.no-dv { background: #f0f3f6; }
+    .micronutrient-item small { display: block; margin-top: 4px; color: #8a96a2; font-size: 9px; }
+    @keyframes micronutrient-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes micronutrient-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+    @keyframes micronutrient-drawer-in { from { opacity: .7; transform: translateY(100%); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes micronutrient-drawer-out { from { opacity: 1; transform: translateY(0); } to { opacity: .7; transform: translateY(100%); } }
+    html.micronutrients-open { overflow: hidden; }
+    body.micronutrients-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; }
     .custom-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
     .custom-fields label { min-width: 0; color: var(--muted); font-size: 9px; font-weight: 700; }
     .serving-help { display: block; margin-top: 4px; font-size: 8px; font-weight: 550; }
@@ -243,6 +276,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .food-search-screen:not([hidden]), .barcode-scanner-overlay:not([hidden]) { animation: none; will-change: auto; }
+      .micronutrient-overlay:not([hidden]), .micronutrient-overlay.closing, .micronutrient-drawer { animation: none; will-change: auto; }
     }
     .hall-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
     .hall-tab { min-width: 0; min-height: 44px; padding: 8px 9px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--muted); font-size: 11px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
@@ -286,6 +320,10 @@
       .selected-nutrient strong { font-size: 14px; }
       .food-search-header { gap: 7px; }
       .food-search-header .primary-button { padding: 9px 10px; }
+      .micronutrient-link-row { justify-content: center; margin: -10px 0 15px; }
+      .micronutrient-link { width: 100%; justify-content: center; min-height: 40px; }
+      .micronutrient-drawer { max-height: min(90vh, 780px); max-height: min(90dvh, 780px); padding-right: 16px; padding-left: 16px; }
+      .micronutrient-header h2 { font-size: 18px; }
       .hall-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px 14px; }
       .hall-tab { min-height: 46px; font-size: 12px; }
       .hall-meal-status { min-height: 52px; flex-wrap: wrap; padding: 12px 14px 0; font-size: 14px; }
@@ -436,6 +474,12 @@
       </article>
     </section>
 
+    <div class="micronutrient-link-row">
+      <button class="micronutrient-link" id="open-micronutrients" type="button" aria-haspopup="dialog" aria-controls="micronutrient-screen">
+        <span>View Micronutrients</span><span aria-hidden="true">›</span>
+      </button>
+    </div>
+
     <nav class="app-tabs" id="app-tabs" role="tablist" aria-label="App sections">
       <button class="app-tab active" id="daily-tab" type="button" role="tab" aria-selected="true" aria-controls="daily-view" data-view="daily-view">Daily Log</button>
       <button class="app-tab" id="new-entry-tab" type="button" role="tab" aria-selected="false" aria-controls="new-entry-view" data-view="new-entry-view">New Entry</button>
@@ -540,6 +584,20 @@
 
     <p class="fine-print">Nutrition information is for general reference only and may vary by serving size or preparation. U-M notes that menus can change and third-party apps are not endorsed; check the <a href="https://dining.umich.edu/menus-locations/dining-halls/" target="_blank" rel="noopener noreferrer" style="color:inherit">official U-M dining menus</a> for current offerings and allergen details. Your log is saved only in this browser.</p>
   </main>
+  <section class="micronutrient-overlay" id="micronutrient-screen" role="dialog" aria-modal="true" aria-labelledby="micronutrient-heading" hidden>
+    <div class="micronutrient-drawer">
+      <div class="micronutrient-handle" aria-hidden="true"></div>
+      <header class="micronutrient-header">
+        <div>
+          <h2 id="micronutrient-heading">Micronutrients</h2>
+          <p id="micronutrient-date">Daily totals</p>
+        </div>
+        <button class="micronutrient-close" id="close-micronutrients" type="button" aria-label="Close micronutrients">×</button>
+      </header>
+      <p class="micronutrient-note">Based on logged foods with available data. Missing micronutrient fields count as 0.</p>
+      <div class="micronutrient-content" id="micronutrient-content"></div>
+    </div>
+  </section>
   <section class="food-search-screen" id="food-search-screen" role="dialog" aria-modal="true" aria-labelledby="food-search-title" hidden>
     <div class="food-search-container">
       <div class="food-search-header">
@@ -664,7 +722,85 @@
       let scannerHistoryEntry = false;
       let scannerScrollLocked = false;
       let scannerScrollY = 0;
+      let micronutrientHistoryEntry = false;
+      let micronutrientScrollLocked = false;
+      let micronutrientScrollY = 0;
+      let micronutrientCloseTimer = null;
       const nutritionFieldNames = ["calories", "protein", "carbs", "fat"];
+      const micronutrientDefinitions = [
+        { key: "fiber", label: "Fiber", unit: "g", offUnit: "g", target: 28, group: "Carbs & Fats Detail", offNames: ["fiber"] },
+        { key: "sugar", label: "Total Sugar", unit: "g", offUnit: "g", target: null, group: "Carbs & Fats Detail", offNames: ["sugars", "sugar"] },
+        { key: "saturatedFat", label: "Saturated Fat", unit: "g", offUnit: "g", target: 20, group: "Carbs & Fats Detail", offNames: ["saturated-fat", "saturated_fat"] },
+        { key: "sodium", label: "Sodium", unit: "mg", offUnit: "g", target: 2300, group: "Minerals", offNames: ["sodium"] },
+        { key: "potassium", label: "Potassium", unit: "mg", offUnit: "mg", target: 4700, group: "Minerals", offNames: ["potassium"] },
+        { key: "calcium", label: "Calcium", unit: "mg", offUnit: "mg", target: 1300, group: "Minerals", offNames: ["calcium"] },
+        { key: "iron", label: "Iron", unit: "mg", offUnit: "mg", target: 18, group: "Minerals", offNames: ["iron"] },
+        { key: "magnesium", label: "Magnesium", unit: "mg", offUnit: "mg", target: 420, group: "Minerals", offNames: ["magnesium"] },
+        { key: "zinc", label: "Zinc", unit: "mg", offUnit: "mg", target: 11, group: "Minerals", offNames: ["zinc"] },
+        { key: "vitaminD", label: "Vitamin D", unit: "mcg", offUnit: "mcg", target: 20, group: "Vitamins", offNames: ["vitamin-d", "vitamin_d"] },
+        { key: "vitaminC", label: "Vitamin C", unit: "mg", offUnit: "mg", target: 90, group: "Vitamins", offNames: ["vitamin-c", "vitamin_c"] },
+        { key: "vitaminB12", label: "Vitamin B12", unit: "mcg", offUnit: "mcg", target: 2.4, group: "Vitamins", offNames: ["vitamin-b12", "vitamin_b12"] }
+      ];
+
+      function emptyMicronutrients() {
+        return Object.fromEntries(micronutrientDefinitions.map(({ key }) => [key, 0]));
+      }
+      function normalizeMicronutrients(micros) {
+        const normalized = emptyMicronutrients();
+        if (!micros || typeof micros !== "object") return normalized;
+        micronutrientDefinitions.forEach(({ key }) => {
+          const value = Number(micros[key]);
+          if (Number.isFinite(value) && value >= 0) normalized[key] = value;
+        });
+        return normalized;
+      }
+      function scaleMicronutrients(micros, multiplier) {
+        const normalized = normalizeMicronutrients(micros);
+        micronutrientDefinitions.forEach(({ key }) => {
+          normalized[key] *= multiplier;
+        });
+        return normalized;
+      }
+      function normalizeMassUnit(unit) {
+        const normalized = String(unit || "").trim().toLowerCase().replace(/[µμ]/g, "u");
+        if (["g", "gram", "grams"].includes(normalized)) return "g";
+        if (["mg", "milligram", "milligrams"].includes(normalized)) return "mg";
+        if (["ug", "mcg", "microgram", "micrograms"].includes(normalized)) return "mcg";
+        return null;
+      }
+      function convertMicronutrient(value, sourceUnit, targetUnit) {
+        const number = Number(value);
+        const source = normalizeMassUnit(String(sourceUnit || "").split("/")[0]);
+        const target = normalizeMassUnit(targetUnit);
+        if (!Number.isFinite(number) || number < 0 || !source || !target) return 0;
+        const gramsPerUnit = { g: 1, mg: 0.001, mcg: 0.000001 };
+        return number * gramsPerUnit[source] / gramsPerUnit[target];
+      }
+      function foodServingGrams(product) {
+        const unit = String(product.serving_quantity_unit || "").trim().toLowerCase();
+        const quantity = Number(product.serving_quantity);
+        if (Number.isFinite(quantity) && quantity > 0 && ["g", "gram", "grams"].includes(unit)) return quantity;
+        const match = String(product.serving_size || "").match(/^\s*(\d+(?:\.\d+)?)\s*(g|grams?)\b/i);
+        return match ? Number(match[1]) : null;
+      }
+      function micronutrientsFromOpenFoodFacts(nutriments, suffix, servingGrams) {
+        const micros = emptyMicronutrients();
+        micronutrientDefinitions.forEach(({ key, unit, offUnit, offNames }) => {
+          for (const name of offNames) {
+            let value = readNutrient(nutriments, [name + "_" + suffix]);
+            let sourceUnit = nutriments[name + "_unit"] || offUnit;
+            if (value === null && suffix === "serving" && Number.isFinite(servingGrams) && servingGrams > 0) {
+              value = readNutrient(nutriments, [name + "_100g"]);
+              sourceUnit = nutriments[name + "_unit"] || offUnit;
+              if (value !== null) value *= servingGrams / 100;
+            }
+            if (value === null) continue;
+            micros[key] = convertMicronutrient(value, sourceUnit, unit);
+            break;
+          }
+        });
+        return micros;
+      }
 
       function setFoodLookupStatus(message, isError, targetId) {
         const status = $(targetId || "food-lookup-status");
@@ -807,7 +943,15 @@
             carbs: readNutrient(nutriments, ["carbohydrates_" + suffix]),
             fat: readNutrient(nutriments, ["fat_" + suffix])
           };
-          return Object.values(values).every(value => value !== null) ? values : null;
+          if (!Object.values(values).every(value => value !== null)) return null;
+          return {
+            ...values,
+            micros: micronutrientsFromOpenFoodFacts(
+              nutriments,
+              suffix,
+              suffix === "serving" ? foodServingGrams(product) : null
+            )
+          };
         };
         const perServing = extract("serving");
         const perHundredGrams = extract("100g");
@@ -832,12 +976,13 @@
           fat: Number(product.fat)
         };
         if (Object.values(values).some(value => !Number.isFinite(value) || value < 0)) return null;
+        const micros = normalizeMicronutrients(product.micros);
         const servingSize = Number(product.servingSize);
         const servingUnit = String(product.servingUnit || "g").trim();
         const serving = Number.isFinite(servingSize) && servingSize > 0
           ? `${servingSize} ${servingUnit}`.trim()
           : `100 ${servingUnit}`;
-        return { ...values, servingSize: serving };
+        return { ...values, micros, servingSize: serving };
       }
       function formatNutritionValue(name, value) {
         return String(name === "calories" ? Math.round(value) : Math.round(value * 10) / 10);
@@ -1017,6 +1162,7 @@
           protein: Math.round(selectedFood.nutrition.protein * servings * 10) / 10,
           carbs: Math.round(selectedFood.nutrition.carbs * servings * 10) / 10,
           fat: Math.round(selectedFood.nutrition.fat * servings * 10) / 10,
+          micros: scaleMicronutrients(selectedFood.nutrition.micros, servings),
           source: "custom"
         };
         state.logs[state.date] = [...currentEntries(), { ...item, logId: Date.now() + Math.random() }];
@@ -1177,8 +1323,12 @@
           sum.protein += Number(item.protein) || 0;
           sum.carbs += Number(item.carbs) || 0;
           sum.fat += Number(item.fat) || 0;
+          const itemMicros = normalizeMicronutrients(item.micros);
+          micronutrientDefinitions.forEach(({ key }) => {
+            sum.micros[key] += itemMicros[key];
+          });
           return sum;
-        }, { calories: 0, protein: 0, carbs: 0, fat: 0 });
+        }, { calories: 0, protein: 0, carbs: 0, fat: 0, micros: emptyMicronutrients() });
       }
       function percent(value, goal) {
         return goal > 0 ? Math.round(value / goal * 100) : 0;
@@ -1215,6 +1365,7 @@
       }
       function renderSummary() {
         const sum = totals(currentEntries());
+        renderMicronutrients(sum.micros);
         const caloriePct = percent(sum.calories, state.goals.calories);
         $("calories-total").textContent = sum.calories.toLocaleString();
         $("calorie-goal-label").textContent = state.goals.calories.toLocaleString();
@@ -1230,6 +1381,84 @@
           $(id + "-percent").textContent = pct + "%";
           $(id + "-bar").style.width = Math.min(pct, 100) + "%";
         });
+      }
+      function formatMicronutrient(value, unit) {
+        const precision = unit === "mcg" ? 2 : unit === "g" ? 1 : 1;
+        return Number(value.toFixed(precision)).toLocaleString(undefined, {
+          maximumFractionDigits: precision
+        });
+      }
+      function renderMicronutrients(micros) {
+        $("micronutrient-date").textContent = new Date(state.date + "T12:00:00").toLocaleDateString(undefined, {
+          weekday: "long",
+          month: "short",
+          day: "numeric"
+        });
+        const normalized = normalizeMicronutrients(micros);
+        const groups = [...new Set(micronutrientDefinitions.map(item => item.group))];
+        $("micronutrient-content").innerHTML = groups.map(group => {
+          const items = micronutrientDefinitions.filter(item => item.group === group);
+          const rows = items.map(item => {
+            const value = normalized[item.key];
+            const hasDailyValue = Number.isFinite(item.target) && item.target > 0;
+            const dailyPercent = hasDailyValue ? Math.round(value / item.target * 100) : null;
+            const width = hasDailyValue ? Math.min(dailyPercent, 100) : 0;
+            const targetLabel = hasDailyValue
+              ? `${formatMicronutrient(value, item.unit)} / ${formatMicronutrient(item.target, item.unit)} ${item.unit} · ${dailyPercent}% DV`
+              : `${formatMicronutrient(value, item.unit)} ${item.unit} · No FDA DV`;
+            const progress = hasDailyValue
+              ? `<div class="micronutrient-track" role="progressbar" aria-label="${item.label} daily value" aria-valuemin="0" aria-valuemax="${item.target}" aria-valuenow="${Math.min(value, item.target)}"><i style="width:${width}%"></i></div>`
+              : `<div class="micronutrient-track no-dv" aria-hidden="true"></div>`;
+            const note = item.key === "sodium" ? "<small>Daily Value shown as a limit.</small>" : "";
+            return `<div class="micronutrient-item"><div class="micronutrient-item-head"><span>${item.label}</span><strong>${targetLabel}</strong></div>${progress}${note}</div>`;
+          }).join("");
+          return `<section class="micronutrient-group"><h3>${group}</h3>${rows}</section>`;
+        }).join("");
+      }
+      function lockMicronutrientBackground() {
+        if (micronutrientScrollLocked) return;
+        micronutrientScrollY = window.scrollY;
+        document.documentElement.classList.add("micronutrients-open");
+        document.body.classList.add("micronutrients-open");
+        document.body.style.top = `-${micronutrientScrollY}px`;
+        micronutrientScrollLocked = true;
+      }
+      function openMicronutrientDrawer() {
+        const overlay = $("micronutrient-screen");
+        if (!overlay.hidden) return;
+        clearTimeout(micronutrientCloseTimer);
+        renderMicronutrients(totals(currentEntries()).micros);
+        overlay.classList.remove("closing");
+        overlay.hidden = false;
+        lockMicronutrientBackground();
+        history.pushState({ micronutrientsOpen: true }, "", location.href);
+        micronutrientHistoryEntry = true;
+        $("close-micronutrients").focus();
+      }
+      function closeMicronutrientDrawer(fromPopState) {
+        const overlay = $("micronutrient-screen");
+        if (overlay.hidden) return;
+        if (overlay.classList.contains("closing")) {
+          if (fromPopState) micronutrientHistoryEntry = false;
+          return;
+        }
+        overlay.classList.add("closing");
+        if (micronutrientHistoryEntry) {
+          micronutrientHistoryEntry = false;
+          if (!fromPopState) history.back();
+        }
+        micronutrientCloseTimer = window.setTimeout(() => {
+          overlay.hidden = true;
+          overlay.classList.remove("closing");
+          if (micronutrientScrollLocked) {
+            document.documentElement.classList.remove("micronutrients-open");
+            document.body.classList.remove("micronutrients-open");
+            document.body.style.top = "";
+            window.scrollTo(0, micronutrientScrollY);
+            micronutrientScrollLocked = false;
+          }
+          $("open-micronutrients").focus();
+        }, 220);
       }
       function renderMenu() {
         const setMenuMessage = message => {
@@ -1364,7 +1593,11 @@
       function addItem(id) {
         const item = state.menu.find(candidate => candidate.id === id);
         if (!item) return;
-        state.logs[state.date] = [...currentEntries(), { ...item, logId: Date.now() + Math.random() }];
+        state.logs[state.date] = [...currentEntries(), {
+          ...item,
+          micros: normalizeMicronutrients(item.micros),
+          logId: Date.now() + Math.random()
+        }];
         persist();
         render();
         showToast(item.name + " added to your log");
@@ -1469,6 +1702,7 @@
           protein: Number(values.get("protein")),
           carbs: Number(values.get("carbs")),
           fat: Number(values.get("fat")),
+          micros: emptyMicronutrients(),
           source: "custom"
         };
         if (!item.name || !Number.isFinite(servings) || servings <= 0 ||
@@ -1590,7 +1824,8 @@
       $("stop-barcode").addEventListener("click", () => void stopBarcodeScanner());
       $("manual-barcode-form").addEventListener("submit", submitManualBarcode);
       window.addEventListener("popstate", () => {
-        if (!$("barcode-scanner").hidden) void stopBarcodeScanner(true);
+        if (!$("micronutrient-screen").hidden) closeMicronutrientDrawer(true);
+        else if (!$("barcode-scanner").hidden) void stopBarcodeScanner(true);
         else scannerHistoryEntry = false;
       });
       document.addEventListener("keydown", event => {
@@ -1598,6 +1833,11 @@
       });
       $("open-food-search").addEventListener("click", openFoodSearch);
       $("close-food-search").addEventListener("click", closeFoodSearch);
+      $("open-micronutrients").addEventListener("click", openMicronutrientDrawer);
+      $("close-micronutrients").addEventListener("click", () => closeMicronutrientDrawer(false));
+      $("micronutrient-screen").addEventListener("click", event => {
+        if (event.target === $("micronutrient-screen")) closeMicronutrientDrawer(false);
+      });
       $("food-search-button").addEventListener("click", () => {
         clearTimeout(foodSearchTimer);
         searchFoodDatabase();
@@ -1629,6 +1869,9 @@
       $("add-selected-food").addEventListener("click", addSelectedFood);
       document.addEventListener("keydown", event => {
         if (event.key === "Escape" && !$("food-search-screen").hidden) closeFoodSearch();
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !$("micronutrient-screen").hidden) closeMicronutrientDrawer(false);
       });
       $("custom-form").addEventListener("submit", addCustomItem);
       render();

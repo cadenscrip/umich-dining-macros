@@ -66,6 +66,7 @@ function parseNutrition(text) {
     fat: macroValue(/\bTotal\s+Fat\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*g\b/i, text),
     carbs: macroValue(/\bTotal\s+Carbohydrate\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*g\b/i, text),
     protein: macroValue(/\bProtein\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*g\b/i, text),
+    micros: parseMicronutrients(text),
     servingSize: (text.match(/\bServing\s+Size\s*(.+?)\s*Amount\s+Per\s+Serving\b/i) || [])[1] || ""
   };
 }
@@ -75,6 +76,46 @@ function macroValue(pattern, text) {
   if (!match) return null;
   const value = Number(match[2].replace(/,/g, ""));
   return match[1] && value === 1 ? 0.5 : value;
+}
+
+function normalizeMassUnit(unit) {
+  const normalized = String(unit || "").trim().toLowerCase().replace(/[µμ]/g, "u");
+  if (["g", "gram", "grams"].includes(normalized)) return "g";
+  if (["mg", "milligram", "milligrams"].includes(normalized)) return "mg";
+  if (["ug", "mcg", "microgram", "micrograms"].includes(normalized)) return "mcg";
+  return null;
+}
+
+function convertMass(value, sourceUnit, targetUnit) {
+  const source = normalizeMassUnit(sourceUnit);
+  if (!source) return 0;
+  const gramsPerUnit = { g: 1, mg: 0.001, mcg: 0.000001 };
+  return value * gramsPerUnit[source] / gramsPerUnit[targetUnit];
+}
+
+const MICRO_NUTRIENT_PATTERNS = [
+  ["fiber", /\bDietary\s+Fiber\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*(g|mg|mcg|µg|ug)\b/i, "g"],
+  ["sugar", /\bTotal\s+Sugars?\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*(g|mg|mcg|µg|ug)\b/i, "g"],
+  ["saturatedFat", /\bSaturated\s+Fat\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*(g|mg|mcg|µg|ug)\b/i, "g"],
+  ["sodium", /\bSodium\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*(g|mg|mcg|µg|ug)\b/i, "mg"],
+  ["potassium", /\bPotassium\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*(g|mg|mcg|µg|ug)\b/i, "mg"],
+  ["calcium", /\bCalcium\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*(g|mg|mcg|µg|ug)\b/i, "mg"],
+  ["iron", /\bIron\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*(g|mg|mcg|µg|ug)\b/i, "mg"],
+  ["vitaminD", /\bVitamin\s+D\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*(g|mg|mcg|µg|ug)\b/i, "mcg"],
+  ["vitaminC", /\bVitamin\s+C\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*(g|mg|mcg|µg|ug)\b/i, "mg"],
+  ["magnesium", /\bMagnesium\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*(g|mg|mcg|µg|ug)\b/i, "mg"],
+  ["zinc", /\bZinc\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*(g|mg|mcg|µg|ug)\b/i, "mg"],
+  ["vitaminB12", /\bVitamin\s+B-?12\s*(<\s*)?([0-9]+(?:\.[0-9]+)?)\s*(g|mg|mcg|µg|ug)\b/i, "mcg"]
+];
+
+function parseMicronutrients(text) {
+  return Object.fromEntries(MICRO_NUTRIENT_PATTERNS.map(([key, pattern, targetUnit]) => {
+    const match = text.match(pattern);
+    if (!match) return [key, 0];
+    let value = Number(match[2].replace(/,/g, ""));
+    if (match[1] && value === 1) value = 0.5;
+    return [key, convertMass(value, match[3], targetUnit)];
+  }));
 }
 
 function canonicalMeal(value) {
@@ -157,6 +198,7 @@ function parseMenu(html, hall) {
       protein: nutrition.protein,
       carbs: nutrition.carbs,
       fat: nutrition.fat,
+      micros: nutrition.micros,
       servingSize: nutrition.servingSize,
       source: "live"
     });
