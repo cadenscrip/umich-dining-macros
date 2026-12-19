@@ -54,26 +54,27 @@
     .calendar-button { background: var(--navy); color: #fff; }
     .calendar-button:hover { background: #164873; }
     .date-picker-input { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-    .overview { display: grid; grid-template-columns: minmax(270px, 1.12fr) 2fr; gap: 17px; margin-bottom: 22px; }
+    .overview { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.45fr); gap: 14px; margin-bottom: 18px; }
     .card { border: 1px solid var(--line); border-radius: 16px; background: var(--paper); box-shadow: var(--shadow); }
-    .calorie-card { display: flex; align-items: center; gap: 22px; min-height: 192px; padding: 23px 26px; border-color: #efdfa4; background: linear-gradient(125deg, #fff8d8, #fff 72%); }
-    .ring { --progress: 0deg; position: relative; flex: 0 0 126px; width: 126px; height: 126px; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--maize) var(--progress), #f2e9c4 0); }
-    .ring:before { position: absolute; width: 103px; height: 103px; border-radius: 50%; background: #fffdf6; content: ""; }
+    .calorie-card { display: flex; align-items: center; gap: 15px; min-width: 0; min-height: 160px; padding: 18px; border-color: #efdfa4; background: linear-gradient(125deg, #fff8d8, #fff 72%); }
+    .ring { --progress: 0deg; position: relative; flex: 0 0 100px; width: 100px; height: 100px; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--maize) var(--progress), #f2e9c4 0); }
+    .ring:before { position: absolute; width: 81px; height: 81px; border-radius: 50%; background: #fffdf6; content: ""; }
     .ring-content { z-index: 1; text-align: center; }
     .ring-content strong { display: block; color: var(--navy); font-size: 24px; letter-spacing: -.8px; }
     .ring-content span { color: var(--muted); font-size: 10px; font-weight: 650; }
-    .calorie-copy .label { color: var(--muted); font-size: 12px; font-weight: 650; }
-    .calorie-copy h2 { margin: 7px 0 4px; color: var(--navy); font-size: 25px; letter-spacing: -.7px; }
-    .calorie-copy p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-    .calorie-copy .remaining { margin-top: 10px; color: var(--blue); font-weight: 700; }
-    .macro-card { display: grid; grid-template-columns: repeat(3, 1fr); align-content: center; gap: 22px; padding: 24px 25px; border-color: #d7e6f4; background: linear-gradient(125deg, #edf6ff, #fff 75%); }
+    .calorie-copy { min-width: 0; }
+    .calorie-copy .label { color: var(--muted); font-size: 11px; font-weight: 650; }
+    .calorie-copy h2 { margin: 6px 0 3px; color: var(--navy); font-size: 22px; letter-spacing: -.7px; }
+    .calorie-copy p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
+    .calorie-copy .remaining { margin-top: 7px; color: var(--blue); font-weight: 700; }
+    .macro-card { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: center; gap: 12px; min-width: 0; padding: 17px 15px; border-color: #d7e6f4; background: linear-gradient(125deg, #edf6ff, #fff 75%); }
     .breakdown-trigger { width: 100%; color: inherit; text-align: left; cursor: pointer; transition: transform .16s ease, box-shadow .16s ease; }
     .breakdown-trigger:hover { box-shadow: 0 14px 30px rgba(8,47,73,.12); }
     .breakdown-trigger:active { transform: scale(.99); }
     .breakdown-hint { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 6px; margin-top: -7px; color: #647587; font-size: 10px; font-weight: 700; }
     .breakdown-hint span { color: var(--blue); font-size: 15px; line-height: 1; }
     .macro { min-width: 0; }
-    .macro-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 13px; }
+    .macro-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 10px; }
     .macro-name { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 12px; font-weight: 720; }
     .macro-icon { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 8px; color: #fff; background: var(--blue); font-size: 12px; font-weight: 800; }
     .macro-percent { color: var(--muted); font-size: 10px; font-weight: 650; }
@@ -90,6 +91,9 @@
     .section-card { overflow: hidden; }
     .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 20px 21px 17px; border-bottom: 1px solid var(--line); background: linear-gradient(105deg, #f3f8fd, #fff 78%); }
     .log-card .section-head { background: linear-gradient(105deg, #fff7d6, #fff 78%); }
+    .log-header-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 9px; }
+    .add-log-trigger { display: grid; width: 40px; height: 40px; place-items: center; border: 0; border-radius: 12px; background: var(--navy); color: var(--maize); font-size: 25px; line-height: 1; box-shadow: 0 5px 13px rgba(8,47,73,.18); transition: transform .16s ease, opacity .16s ease; }
+    .add-log-trigger:active { transform: scale(.94); }
     .section-title { margin: 0; color: var(--navy); font-size: 16px; letter-spacing: -.3px; }
     .section-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
     .sync-button, .primary-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 0; border-radius: 8px; background: var(--navy); color: #fff; font-size: 11px; font-weight: 720; transition: background .15s, transform .15s; }
@@ -275,7 +279,42 @@
     .tab-panel[hidden] { display: none; }
     .log-card { max-width: 760px; margin: 0 auto; }
     .live-menu-card { width: 100%; }
-    .entry-card { max-width: 760px; margin: 18px auto 0; }
+    .entry-card { max-width: 760px; margin: 0 auto; }
+    html.add-log-open, body.add-log-open { overflow: hidden; }
+    .add-log-modal { position: fixed; inset: 0; z-index: 960; display: flex; justify-content: center; overflow: hidden; overscroll-behavior: contain; background: rgba(3,15,27,.56); }
+    .add-log-modal[hidden] { display: none; }
+    .add-log-panel { display: flex; flex-direction: column; width: min(100%, 980px); height: 100vh; height: 100dvh; overflow: hidden; background: var(--canvas); animation: add-log-panel-in .23s cubic-bezier(.2,.8,.2,1) both; will-change: transform, opacity; }
+    .add-log-modal:not([hidden]) { animation: overlay-enter .18s ease-out both; }
+    .add-log-header { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 12px; padding: calc(12px + env(safe-area-inset-top)) 18px 12px; border-bottom: 1px solid var(--line); background: #fff; }
+    .add-log-header h2 { margin: 0; color: var(--navy); font-size: 18px; }
+    .add-log-close { min-height: 42px; padding: 0 13px; border: 0; border-radius: 11px; background: #edf3f8; color: var(--navy); font-size: 13px; font-weight: 750; }
+    .add-log-content { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
+    .add-log-content .entry-card { width: min(100%, 760px); }
+    .add-log-content .section-head { align-items: center; flex-direction: row; }
+    .weight-log { margin-top: 16px; overflow: hidden; }
+    .weight-log-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 18px; background: linear-gradient(105deg, #f3f8fd, #fff 78%); }
+    .weight-log-toggle { display: flex; flex: 1 1 auto; align-items: center; gap: 11px; padding: 0; border: 0; background: transparent; color: var(--navy); text-align: left; }
+    .weight-log-toggle strong { font-size: 15px; }
+    .weight-log-chevron { display: inline-block; color: var(--blue); font-size: 18px; transition: transform .2s ease; }
+    .weight-log-toggle[aria-expanded="true"] .weight-log-chevron { transform: rotate(90deg); }
+    .weight-log-summary { color: var(--muted); font-size: 11px; }
+    .weight-log-add { flex: 0 0 auto; min-height: 40px; padding: 0 12px; border: 0; border-radius: 9px; background: var(--navy); color: #fff; font-size: 11px; font-weight: 750; }
+    .weight-log-panel { display: grid; grid-template-rows: 0fr; opacity: 0; transform: translateY(-4px); transition: grid-template-rows .24s ease, opacity .2s ease, transform .2s ease; }
+    .weight-log-panel.open { grid-template-rows: 1fr; opacity: 1; transform: translateY(0); }
+    .weight-log-panel-inner { min-height: 0; overflow: hidden; }
+    .weight-log-content { padding: 16px 18px 18px; border-top: 1px solid var(--line); }
+    .weight-entry-form { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(120px, 1fr) minmax(92px, .7fr) auto; gap: 9px; align-items: end; padding: 13px; border: 1px solid #dce7f1; border-radius: 12px; background: #f7faff; }
+    .weight-entry-form label { min-width: 0; color: var(--muted); font-size: 10px; font-weight: 700; }
+    .weight-entry-form .field { display: block; width: 100%; margin-top: 5px; }
+    .weight-entry-form .primary-button { min-height: 44px; padding: 0 14px; }
+    .weight-log-table-wrap { margin-top: 14px; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+    .weight-log-table { width: 100%; min-width: 560px; border-collapse: collapse; text-align: left; }
+    .weight-log-table th { padding: 10px 9px; color: var(--muted); font-size: 10px; font-weight: 750; white-space: nowrap; }
+    .weight-log-table td { padding: 11px 9px; border-top: 1px solid #edf1f5; color: var(--ink); font-size: 12px; white-space: nowrap; }
+    .weight-log-table td:first-child { color: var(--navy); font-weight: 700; }
+    .weight-log-empty { margin: 13px 0 0; color: var(--muted); font-size: 12px; text-align: center; }
+    .weight-log-empty[hidden] { display: none; }
+    .weight-log-note { margin: 11px 0 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
     .live-menu-details { max-width: 900px; margin: 18px auto 0; }
     .live-menu-details > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 15px 18px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.82); color: var(--navy); font-size: 13px; font-weight: 750; cursor: pointer; list-style: none; }
     .live-menu-details > summary::-webkit-details-marker { display: none; }
@@ -367,6 +406,10 @@
       from { opacity:  0; transform: translateY(12px) scale(.99); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
+    @keyframes add-log-panel-in {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     @keyframes barcode-entry-modal-in {
       from { opacity: 0; transform: translate(-50%, 12px) scale(.99); }
       to { opacity: 1; transform: translate(-50%, 0) scale(1); }
@@ -376,7 +419,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
     @media (prefers-reduced-motion: reduce) {
-      .food-search-screen:not([hidden]), .barcode-scanner-overlay:not([hidden]), .food-log-modal:not([hidden]), .food-log-modal-dialog, body.barcode-entry-open::before, body.barcode-entry-open #custom-form:not([hidden]) { animation: none; will-change: auto; }
+      .food-search-screen:not([hidden]), .barcode-scanner-overlay:not([hidden]), .food-log-modal:not([hidden]), .food-log-modal-dialog, .add-log-modal:not([hidden]), .add-log-panel, body.barcode-entry-open::before, body.barcode-entry-open #custom-form:not([hidden]) { animation: none; will-change: auto; }
       .micronutrient-overlay:not([hidden]), .micronutrient-overlay.closing, .micronutrient-drawer { animation: none; will-change: auto; }
     }
     .hall-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
@@ -389,9 +432,24 @@
     .menu-list { padding-top: 6px; }
     @media (max-width: 850px) {
       main { padding: 16px 20px calc(120px + env(safe-area-inset-bottom)); }
-      .overview { grid-template-columns: 1fr; }
-      .calorie-card { min-height: 160px; }
-      .macro-card { min-height: 150px; }
+      .overview { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+      .calorie-card { min-height: 132px; gap: 9px; padding: 13px; }
+      .ring { flex-basis: 76px; width: 76px; height: 76px; }
+      .ring:before { width: 62px; height: 62px; }
+      .ring-content strong { font-size: 19px; }
+      .ring-content span { font-size: 8px; }
+      .calorie-copy .label { font-size: 10px; }
+      .calorie-copy h2 { font-size: 18px; }
+      .calorie-copy p { font-size: 9px; }
+      .calorie-copy .remaining { margin-top: 5px; }
+      .macro-card { min-height: 132px; gap: 7px; padding: 12px 9px; }
+      .macro-top { align-items: flex-start; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+      .macro-name { gap: 4px; font-size: 10px; }
+      .macro-icon { width: 21px; height: 21px; flex-basis: 21px; font-size: 10px; }
+      .macro-values { flex-wrap: wrap; gap: 2px 3px; margin-bottom: 7px; }
+      .macro-values strong { font-size: 17px; }
+      .macro-values span, .macro-percent { font-size: 9px; }
+      .bar { height: 6px; }
       .content-grid { grid-template-columns: 1fr; }
       .menu-list { max-height: 460px; }
       .hall-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -403,7 +461,7 @@
       .brand-mark, .brand-mark svg { width: 38px; height: 38px; }
       .brand small { font-size: 8px; }
       .top-right { font-size: 10px; }
-      main { width: 100%; padding: 12px 14px calc(36px + env(safe-area-inset-bottom)); }
+      main { width: 100%; padding: 12px 14px calc(110px + env(safe-area-inset-bottom)); }
       .page-heading { margin-bottom: 14px; }
       .date-navigation { gap: 4px; padding: 4px; }
       .date-nav-button, .calendar-button { width: 40px; height: 42px; }
@@ -434,26 +492,25 @@
       .hall-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px 14px; }
       .hall-tab { min-height: 46px; font-size: 12px; }
       .hall-meal-status { min-height: 52px; flex-wrap: wrap; padding: 12px 14px 0; font-size: 14px; }
-      .calorie-card { min-height: 150px; gap: 15px; padding: 17px; }
-      .ring { flex: 0 0 100px; width: 100px; height: 100px; }
-      .ring:before { width: 81px; height: 81px; }
-      .ring-content strong { font-size: 21px; }
-      .ring-content span { font-size: 9px; }
-      .calorie-copy { min-width: 0; }
-      .calorie-copy .label { font-size: 12px; }
-      .calorie-copy h2 { font-size: 22px; }
-      .calorie-copy p { font-size: 12px; }
-      .macro-card { min-height: 0; gap: 9px; padding: 15px 11px; }
-      .macro-top { align-items: flex-start; flex-direction: column; gap: 5px; margin-bottom: 9px; }
-      .macro-name { gap: 6px; font-size: 12px; }
-      .macro-icon { width: 25px; height: 25px; flex: 0 0 25px; }
-      .macro-percent { font-size: 11px; }
-      .macro-values { flex-wrap: wrap; gap: 2px 4px; margin-bottom: 8px; }
-      .macro-values strong { font-size: 19px; }
-      .macro-values span { font-size: 11px; }
-      .bar { height: 8px; }
+      .overview { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+      .calorie-card { min-height: 124px; gap: 7px; padding: 10px; }
+      .ring { flex-basis: 66px; width: 66px; height: 66px; }
+      .ring:before { width: 54px; height: 54px; }
+      .ring-content strong { font-size: 16px; }
+      .ring-content span { font-size: 7px; }
+      .calorie-copy .label { font-size: 9px; }
+      .calorie-copy h2 { font-size: 16px; }
+      .calorie-copy p { font-size: 8px; }
+      .macro-card { min-height: 124px; gap: 5px; padding: 10px 7px; }
+      .macro-top { gap: 3px; margin-bottom: 7px; }
+      .macro-name { gap: 3px; font-size: 9px; }
+      .macro-icon { width: 18px; height: 18px; flex-basis: 18px; font-size: 9px; }
+      .macro-values strong { font-size: 15px; }
+      .macro-values span, .macro-percent { font-size: 8px; }
+      .breakdown-hint { font-size: 9px; }
       .content-grid { gap: 14px; }
       .section-head { align-items: flex-start; flex-direction: column; gap: 12px; padding: 16px 14px 13px; }
+      .log-card .section-head { align-items: center; flex-direction: row; }
       .section-title { font-size: 17px; }
       .section-subtitle { font-size: 12px; line-height: 1.4; }
       .menu-actions { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -473,6 +530,12 @@
       .food-result strong { font-size: 13px; }
       .food-result small { font-size: 11px; }
       .custom-fields { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+      .weight-entry-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .weight-entry-form .primary-button { grid-column: 1 / -1; }
+      .weight-log-header { padding: 13px; }
+      .weight-log-content { padding: 13px; }
+      .add-log-header { padding-right: 14px; padding-left: 14px; }
+      .add-log-content { padding-right: 12px; padding-left: 12px; }
       .custom-fields label { font-size: 12px; }
       .serving-help { font-size: 10px; }
       .custom-fields .field { min-height: 44px; margin-top: 5px; font-size: 14px; }
@@ -508,6 +571,18 @@
     @media (max-width: 380px) {
       .top-right { display: none; }
       main { padding-right: 12px; padding-left: 12px; }
+      .overview { grid-template-columns: minmax(0, 1fr); }
+      .calorie-card { min-height: 112px; gap: 12px; padding: 13px; }
+      .ring { flex-basis: 76px; width: 76px; height: 76px; }
+      .ring:before { width: 62px; height: 62px; }
+      .calorie-copy .label { font-size: 10px; }
+      .calorie-copy h2 { font-size: 19px; }
+      .calorie-copy p { font-size: 10px; }
+      .macro-card { min-height: 112px; gap: 8px; padding: 12px 10px; }
+      .macro-name { font-size: 10px; }
+      .macro-icon { width: 20px; height: 20px; flex-basis: 20px; }
+      .macro-values strong { font-size: 17px; }
+      .macro-values span, .macro-percent { font-size: 9px; }
       .macro-card { gap: 6px; padding-right: 8px; padding-left: 8px; }
       .macro-icon { width: 23px; height: 23px; flex-basis: 23px; }
       .macro-name { gap: 5px; font-size: 11px; }
@@ -599,39 +674,12 @@
       <article class="card section-card log-card">
         <div class="section-head">
           <div><h2 class="section-title">Today's log</h2><p class="section-subtitle" id="log-subtitle">Your meals, added as you go.</p></div>
-          <span class="tag" id="log-count">0 items</span>
+          <div class="log-header-actions">
+            <span class="tag" id="log-count">0 items</span>
+            <button class="add-log-trigger" id="open-add-log" type="button" aria-label="Add food to your log" aria-haspopup="dialog" aria-controls="add-log-modal">+</button>
+          </div>
         </div>
         <div class="log-body" id="log-body"></div>
-      </article>
-      <article class="card section-card live-menu-card entry-card">
-        <div class="section-head">
-          <div><h2 class="section-title">Add to your log</h2><p class="section-subtitle">Choose a dining hall item or add your own.</p></div>
-          <button class="sync-button custom-trigger" id="custom-toggle" type="button" aria-expanded="false">+ <span>Add custom item</span></button>
-        </div>
-        <div class="hall-tabs" id="entry-hall-tabs" role="tablist" aria-label="Dining halls for logging"></div>
-        <div class="hall-meal-status" id="entry-meal-status" aria-live="polite"></div>
-        <div class="custom-form-wrap">
-          <form class="custom-form" id="custom-form" hidden>
-            <div class="custom-form-title" id="custom-entry-title">Enter the item and nutrition facts manually</div>
-            <div class="custom-fields">
-              <label class="custom-name">Item name<input class="field" name="name" type="text" maxlength="80" placeholder="e.g. Grilled chicken bowl" required></label>
-              <label class="custom-serving">Serving size<input class="field" name="servingSize" type="text" maxlength="60" placeholder="e.g. 1 cup or 100 g"></label>
-              <label class="custom-barcode-field" id="custom-barcode-field" hidden>Barcode<input class="field" name="barcode" type="text" maxlength="120" autocomplete="off"></label>
-              <label>Servings<input class="field" name="servings" type="number" min="0.1" max="100" step="0.1" value="1" required><small class="serving-help">Scales nutrition values</small></label>
-              <label>Meal<select class="field" name="meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Sides</option></select></label>
-              <label>Calories (kcal)<input class="field" name="calories" type="number" min="0" max="10000" step="1" placeholder="350" required></label>
-              <label>Protein (g)<input class="field" name="protein" type="number" min="0" max="1000" step="0.1" placeholder="25" required></label>
-              <label>Carbs (g)<input class="field" name="carbs" type="number" min="0" max="1000" step="0.1" placeholder="40" required></label>
-              <label>Fat (g)<input class="field" name="fat" type="number" min="0" max="1000" step="0.1" placeholder="12" required></label>
-            </div>
-            <div class="custom-barcode-message" id="custom-barcode-message" role="status" hidden>
-              <span id="custom-barcode-message-text"></span>
-              <button class="text-button" id="custom-barcode-search" type="button">Search USDA</button>
-            </div>
-            <div class="custom-form-footer"><button class="secondary-button" id="cancel-custom" type="button">Cancel</button><button class="primary-button" type="submit">Add to today's log</button></div>
-          </form>
-        </div>
-        <div class="menu-list" id="entry-menu-list"></div>
       </article>
       <details class="live-menu-details" id="live-menus-view">
         <summary>Browse full U-M Dining menus <span aria-hidden="true">⌄</span></summary>
@@ -673,6 +721,36 @@
             <div class="trend-chart macro-trend-chart" id="macro-trend-chart" role="img" aria-label="Daily protein, carbohydrate, and fat history"></div>
           </article>
         </div>
+        <article class="card weight-log">
+          <div class="weight-log-header">
+            <button class="weight-log-toggle" id="weight-log-toggle" type="button" aria-expanded="false" aria-controls="weight-log-panel">
+              <span class="weight-log-chevron" aria-hidden="true">›</span>
+              <strong>Weight Log</strong>
+              <span class="weight-log-summary" id="weight-log-summary">No entries yet</span>
+            </button>
+            <button class="weight-log-add" id="weight-log-add" type="button">+ Log weight</button>
+          </div>
+          <div class="weight-log-panel" id="weight-log-panel" aria-hidden="true" inert>
+            <div class="weight-log-panel-inner">
+              <div class="weight-log-content">
+                <form class="weight-entry-form" id="weight-entry-form">
+                  <label>Date<input class="field" id="weight-date" name="date" type="date" required></label>
+                  <label>Weight<input class="field" id="weight-value" name="weight" type="number" min="1" max="1000" step="0.1" inputmode="decimal" placeholder="178.4" required></label>
+                  <label>Unit<select class="field" id="weight-unit" name="unit"><option value="lb">lb</option><option value="kg">kg</option></select></label>
+                  <button class="primary-button" type="submit">Save weight</button>
+                </form>
+                <div class="weight-log-table-wrap" id="weight-log-table-wrap" hidden>
+                  <table class="weight-log-table">
+                    <thead><tr><th>Date</th><th>Recorded Weight</th><th>Weekly Rate</th><th>7-Day Average</th></tr></thead>
+                    <tbody id="weight-log-rows"></tbody>
+                  </table>
+                </div>
+                <p class="weight-log-empty" id="weight-log-empty">Log a weight to start your history.</p>
+                <p class="weight-log-note">Weekly rate compares entries about a week apart. Averages use entries from the seven calendar days ending on each recorded date.</p>
+              </div>
+            </div>
+          </div>
+        </article>
         <p class="trend-note">Trends are calculated from foods saved in this browser.</p>
       </div>
     </section>
@@ -716,6 +794,46 @@
 
     <p class="fine-print">Nutrition information is for general reference only and may vary by serving size or preparation. U-M notes that menus can change and third-party apps are not endorsed; check the <a href="https://dining.umich.edu/menus-locations/dining-halls/" target="_blank" rel="noopener noreferrer" style="color:inherit">official U-M dining menus</a> for current offerings and allergen details. Your log is saved only in this browser.</p>
   </main>
+  <section class="add-log-modal" id="add-log-modal" role="dialog" aria-modal="true" aria-labelledby="add-log-title" hidden>
+    <div class="add-log-panel">
+      <header class="add-log-header">
+        <h2 id="add-log-title">Add to your log</h2>
+        <button class="add-log-close" id="close-add-log" type="button" aria-label="Close add to your log">‹ Back</button>
+      </header>
+      <div class="add-log-content">
+        <article class="card section-card live-menu-card entry-card">
+          <div class="section-head">
+            <div><h2 class="section-title">Choose a food</h2><p class="section-subtitle">Select a dining hall item or add your own.</p></div>
+            <button class="sync-button custom-trigger" id="custom-toggle" type="button" aria-expanded="false">+ <span>Add custom item</span></button>
+          </div>
+          <div class="hall-tabs" id="entry-hall-tabs" role="tablist" aria-label="Dining halls for logging"></div>
+          <div class="hall-meal-status" id="entry-meal-status" aria-live="polite"></div>
+          <div class="custom-form-wrap">
+            <form class="custom-form" id="custom-form" hidden>
+              <div class="custom-form-title" id="custom-entry-title">Enter the item and nutrition facts manually</div>
+              <div class="custom-fields">
+                <label class="custom-name">Item name<input class="field" name="name" type="text" maxlength="80" placeholder="e.g. Grilled chicken bowl" required></label>
+                <label class="custom-serving">Serving size<input class="field" name="servingSize" type="text" maxlength="60" placeholder="e.g. 1 cup or 100 g"></label>
+                <label class="custom-barcode-field" id="custom-barcode-field" hidden>Barcode<input class="field" name="barcode" type="text" maxlength="120" autocomplete="off"></label>
+                <label>Servings<input class="field" name="servings" type="number" min="0.1" max="100" step="0.1" value="1" required><small class="serving-help">Scales nutrition values</small></label>
+                <label>Meal<select class="field" name="meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Sides</option></select></label>
+                <label>Calories (kcal)<input class="field" name="calories" type="number" min="0" max="10000" step="1" placeholder="350" required></label>
+                <label>Protein (g)<input class="field" name="protein" type="number" min="0" max="1000" step="0.1" placeholder="25" required></label>
+                <label>Carbs (g)<input class="field" name="carbs" type="number" min="0" max="1000" step="0.1" placeholder="40" required></label>
+                <label>Fat (g)<input class="field" name="fat" type="number" min="0" max="1000" step="0.1" placeholder="12" required></label>
+              </div>
+              <div class="custom-barcode-message" id="custom-barcode-message" role="status" hidden>
+                <span id="custom-barcode-message-text"></span>
+                <button class="text-button" id="custom-barcode-search" type="button">Search USDA</button>
+              </div>
+              <div class="custom-form-footer"><button class="secondary-button" id="cancel-custom" type="button">Cancel</button><button class="primary-button" type="submit">Add to today's log</button></div>
+            </form>
+          </div>
+          <div class="menu-list" id="entry-menu-list"></div>
+        </article>
+      </div>
+    </div>
+  </section>
   <section class="food-log-modal" id="food-log-modal" role="dialog" aria-modal="true" aria-labelledby="food-log-modal-title" hidden>
     <div class="food-log-modal-dialog">
       <header class="food-log-modal-header">
@@ -823,6 +941,13 @@
       const $ = id => document.getElementById(id);
       const dateInput = $("log-date");
       dateInput.value = state.date;
+      const savedWeightUnit = localStorage.getItem("maizeCal.weightUnit");
+      let weightUnit = savedWeightUnit === "kg" || savedWeightUnit === JSON.stringify("kg") ? "kg" : "lb";
+      let weightEntries = loadJson("maizeCal.weights", []);
+      if (!Array.isArray(weightEntries)) weightEntries = [];
+      let addLogHistoryEntry = false;
+      $("weight-date").value = state.date;
+      $("weight-unit").value = weightUnit;
 
       function localDateString(date) {
         const offset = date.getTimezoneOffset();
@@ -1453,6 +1578,31 @@
           if (!fromPopState) history.back();
         }
       }
+      function openAddLogModal() {
+        const modal = $("add-log-modal");
+        if (!modal.hidden) return;
+        modal.hidden = false;
+        document.documentElement.classList.add("add-log-open");
+        document.body.classList.add("add-log-open");
+        history.pushState({ addLogOpen: true }, "", location.href);
+        addLogHistoryEntry = true;
+        $("close-add-log").focus();
+      }
+      function closeAddLogModal(fromPopState) {
+        const modal = $("add-log-modal");
+        if (modal.hidden) {
+          if (fromPopState) addLogHistoryEntry = false;
+          return;
+        }
+        modal.hidden = true;
+        document.documentElement.classList.remove("add-log-open");
+        document.body.classList.remove("add-log-open");
+        if (addLogHistoryEntry) {
+          addLogHistoryEntry = false;
+          if (!fromPopState) history.back();
+        }
+        if (!fromPopState) $("open-add-log").focus();
+      }
       function partialBarcodeNutrition(product) {
         const perServing = openFoodFactsNutritionAtSuffix(product, "serving");
         const perHundredGrams = openFoodFactsNutritionAtSuffix(product, "100g");
@@ -2003,6 +2153,118 @@
         }).join("")}</div>`;
         renderMicronutrients(dailyTotals.micros);
       }
+      function isValidWeightDate(value) {
+        if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+        const date = new Date(value + "T00:00:00Z");
+        return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+      }
+      function normalizeWeightEntries(entries) {
+        return entries
+          .filter(entry => entry && typeof entry === "object" &&
+            isValidWeightDate(String(entry.date)) &&
+            Number.isFinite(Number(entry.weight)) &&
+            Number(entry.weight) >= 1 && Number(entry.weight) <= 1000)
+          .map((entry, index) => ({
+            id: String(entry.id || `weight-${entry.date}-${index}`),
+            date: String(entry.date),
+            weight: Number(entry.weight),
+            unit: entry.unit === "kg" ? "kg" : entry.unit === "lb" ? "lb" : weightUnit
+          }));
+      }
+      function weightDateOrdinal(date) {
+        return Date.parse(date + "T00:00:00Z") / 86400000;
+      }
+      function convertWeight(value, fromUnit, toUnit) {
+        if (fromUnit === toUnit) return value;
+        return fromUnit === "kg" ? value * 2.2046226218 : value / 2.2046226218;
+      }
+      function formatWeight(value) {
+        return String(Math.round(value * 10) / 10);
+      }
+      function persistWeightLog() {
+        try {
+          localStorage.setItem("maizeCal.weights", JSON.stringify(weightEntries));
+          localStorage.setItem("maizeCal.weightUnit", JSON.stringify(weightUnit));
+        } catch (error) {
+          showToast("Couldn't save weight changes in this browser.");
+          console.error("Could not save weight log:", error);
+        }
+      }
+      function renderWeightLog() {
+        weightEntries = normalizeWeightEntries(weightEntries);
+        const newestFirst = weightEntries.slice().sort((a, b) =>
+          b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+        const chronological = weightEntries.slice().sort((a, b) =>
+          a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+        const latest = newestFirst[0];
+        $("weight-log-summary").textContent = latest
+          ? `Latest: ${formatWeight(convertWeight(latest.weight, latest.unit, weightUnit))} ${weightUnit}`
+          : "No entries yet";
+        $("weight-log-empty").hidden = newestFirst.length > 0;
+        $("weight-log-table-wrap").hidden = newestFirst.length === 0;
+        $("weight-log-rows").innerHTML = newestFirst.map(entry => {
+          const currentOrdinal = weightDateOrdinal(entry.date);
+          const currentWeight = convertWeight(entry.weight, entry.unit, weightUnit);
+          const priorReadings = chronological
+            .map(previous => ({
+              entry: previous,
+              days: currentOrdinal - weightDateOrdinal(previous.date)
+            }))
+            .filter(reading => reading.days >= 6 && reading.days <= 10)
+            .sort((a, b) => Math.abs(a.days - 7) - Math.abs(b.days - 7) || a.days - b.days);
+          const weeklyRate = priorReadings.length
+            ? (currentWeight - convertWeight(priorReadings[0].entry.weight, priorReadings[0].entry.unit, weightUnit)) /
+              priorReadings[0].days * 7
+            : null;
+          const trailingReadings = chronological.filter(reading => {
+            const daysBefore = currentOrdinal - weightDateOrdinal(reading.date);
+            return daysBefore >= 0 && daysBefore < 7;
+          });
+          const average = trailingReadings.reduce((sum, reading) =>
+            sum + convertWeight(reading.weight, reading.unit, weightUnit), 0) / trailingReadings.length;
+          const dateLabel = new Date(entry.date + "T12:00:00").toLocaleDateString(undefined, {
+            month: "short",
+            day: "numeric"
+          });
+          const rateLabel = weeklyRate === null
+            ? "—"
+            : `${weeklyRate > 0 ? "+" : ""}${formatWeight(weeklyRate)} ${weightUnit}/wk`;
+          return `<tr><td>${dateLabel}</td><td>${formatWeight(currentWeight)} ${weightUnit}</td><td>${rateLabel}</td><td>${formatWeight(average)} ${weightUnit}</td></tr>`;
+        }).join("");
+        $("weight-unit").value = weightUnit;
+      }
+      function setWeightLogExpanded(expanded, focusInput) {
+        const toggle = $("weight-log-toggle");
+        const panel = $("weight-log-panel");
+        toggle.setAttribute("aria-expanded", String(expanded));
+        panel.setAttribute("aria-hidden", String(!expanded));
+        panel.inert = !expanded;
+        panel.classList.toggle("open", expanded);
+        if (focusInput) $("weight-value").focus();
+      }
+      function addWeightEntry(event) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        if (!form.reportValidity()) return;
+        const weight = Number($("weight-value").value);
+        const date = $("weight-date").value;
+        if (!isValidWeightDate(date) || !Number.isFinite(weight) || weight < 1 || weight > 1000) {
+          showToast("Enter a valid date and weight.");
+          return;
+        }
+        weightEntries.push({
+          id: `weight-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          date,
+          weight,
+          unit: weightUnit
+        });
+        weightEntries = weightEntries.sort((a, b) =>
+          b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+        persistWeightLog();
+        $("weight-value").value = "";
+        renderWeightLog();
+        showToast("Weight saved");
+      }
       function renderTrends() {
         const selectedDate = new Date(state.date + "T12:00:00");
         const days = Array.from({ length: 7 }, (_, index) => {
@@ -2024,6 +2286,7 @@
         const hasHistory = loggedDays.length >= 2;
         $("trend-empty").hidden = hasHistory;
         $("trend-charts").hidden = !hasHistory;
+        renderWeightLog();
         if (!hasHistory) return;
 
         const maxCalories = Math.max(state.goals.calories, ...days.map(day => day.totals.calories), 1);
@@ -2512,21 +2775,28 @@
         }
       }, { passive: false });
       $("custom-barcode-search").addEventListener("click", async () => {
+        closeBarcodeCustomEntryModal(false);
+        closeAddLogModal(false);
         if (await activateAppTab($("scan-tab"))) await openFoodSearch();
       });
       window.addEventListener("popstate", () => {
         const resolveScannerTransition = scannerHistoryResolve;
         scannerHistoryResolve = null;
         if (resolveScannerTransition) resolveScannerTransition();
-        if (!$("food-log-modal").hidden) closeFoodLogModal(true);
+        if (!$("add-log-modal").hidden) closeAddLogModal(true);
+        else if (!$("food-log-modal").hidden) closeFoodLogModal(true);
         else if (document.body.classList.contains("barcode-entry-open")) closeBarcodeCustomEntryModal(true);
         else if (!$("micronutrient-screen").hidden) closeMicronutrientDrawer(true);
         else if (!$("barcode-scanner").hidden) void stopBarcodeScanner(true);
         else {
+          addLogHistoryEntry = false;
           foodLogHistoryEntry = false;
           barcodeEntryModalHistoryEntry = false;
           scannerHistoryEntry = false;
         }
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !$("add-log-modal").hidden) closeAddLogModal(false);
       });
       document.addEventListener("keydown", event => {
         if (event.key === "Escape" && !$("food-log-modal").hidden) closeFoodLogModal(false);
@@ -2542,6 +2812,11 @@
       $("close-food-log").addEventListener("click", () => closeFoodLogModal(false));
       $("food-log-modal").addEventListener("click", event => {
         if (event.target === $("food-log-modal")) closeFoodLogModal(false);
+      });
+      $("open-add-log").addEventListener("click", openAddLogModal);
+      $("close-add-log").addEventListener("click", () => closeAddLogModal(false));
+      $("add-log-modal").addEventListener("click", event => {
+        if (event.target === $("add-log-modal")) closeAddLogModal(false);
       });
       $("open-food-search").addEventListener("click", openFoodSearch);
       $("close-food-search").addEventListener("click", closeFoodSearch);
@@ -2578,6 +2853,19 @@
         closeFoodLogModal(false);
       });
       $("add-selected-food").addEventListener("click", addSelectedFood);
+      $("weight-log-toggle").addEventListener("click", () => {
+        setWeightLogExpanded($("weight-log-panel").classList.contains("open") === false);
+      });
+      $("weight-log-add").addEventListener("click", () => {
+        $("weight-date").value = localDateString(new Date());
+        setWeightLogExpanded(true, true);
+      });
+      $("weight-entry-form").addEventListener("submit", addWeightEntry);
+      $("weight-unit").addEventListener("change", event => {
+        weightUnit = event.target.value === "kg" ? "kg" : "lb";
+        persistWeightLog();
+        renderWeightLog();
+      });
       document.addEventListener("keydown", event => {
         if (event.key === "Escape" && !$("food-search-screen").hidden) closeFoodSearch();
       });
