@@ -257,7 +257,7 @@
     .selected-food-body { padding: 18px; }
     .selected-food-name { margin: 0; color: var(--navy); font-size: 19px; }
     .selected-food-detail { margin: 6px 0 16px; color: var(--muted); font-size: 12px; }
-    .selected-food-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+    .selected-food-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
     .selected-food-fields label { min-width: 0; color: var(--muted); font-size: 10px; font-weight: 700; }
     .selected-food-fields .field { display: block; margin-top: 5px; }
     .selected-food-nutrition { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 15px; }
@@ -518,7 +518,6 @@
               <label class="custom-serving">Serving size<input class="field" name="servingSize" type="text" maxlength="60" placeholder="e.g. 1 cup or 100 g"></label>
               <label class="custom-barcode-field" id="custom-barcode-field" hidden>Barcode<input class="field" name="barcode" type="text" maxlength="120" autocomplete="off"></label>
               <label>Servings<input class="field" name="servings" type="number" min="0.1" max="100" step="0.1" value="1" required><small class="serving-help">Scales nutrition values</small></label>
-              <label>Dining hall<select class="field" name="hall"><option>Bursley</option><option>East Quad</option><option>Markley</option><option>Mosher-Jordan</option><option>North Quad</option><option>South Quad</option><option>Twigs at Oxford</option><option>Wolverine Village</option><option>Other U-M location</option></select></label>
               <label>Meal<select class="field" name="meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Sides</option></select></label>
               <label>Calories (kcal)<input class="field" name="calories" type="number" min="0" max="10000" step="1" placeholder="350" required></label>
               <label>Protein (g)<input class="field" name="protein" type="number" min="0" max="1000" step="0.1" placeholder="25" required></label>
@@ -561,7 +560,6 @@
             <p class="selected-food-detail" id="selected-food-detail"></p>
             <div class="selected-food-fields">
               <label>Servings<input class="field" id="selected-food-servings" type="number" min="0.1" max="100" step="0.1" value="1"></label>
-              <label>Dining hall<select class="field" id="selected-food-hall"><option>Bursley</option><option>East Quad</option><option>Markley</option><option>Mosher-Jordan</option><option>North Quad</option><option>South Quad</option><option>Twigs at Oxford</option><option>Wolverine Village</option><option>Other U-M location</option></select></label>
               <label>Meal<select class="field" id="selected-food-meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Sides</option></select></label>
             </div>
             <div class="selected-food-nutrition" aria-live="polite">
@@ -1068,7 +1066,6 @@
           "Nutrition per serving"
         ].filter(Boolean).join(" · ");
         $("selected-food-servings").value = "1";
-        $("selected-food-hall").value = state.selectedHall;
         $("selected-food").hidden = false;
         renderSelectedFoodNutrition();
         $("selected-food").scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -1179,7 +1176,7 @@
         const item = {
           id: "food-" + Date.now(),
           name: selectedFood.name,
-          hall: $("selected-food-hall").value,
+          hall: null,
           meal,
           category: meal,
           servingSize: servings === 1
@@ -1190,7 +1187,7 @@
           carbs: Math.round(selectedFood.nutrition.carbs * servings * 10) / 10,
           fat: Math.round(selectedFood.nutrition.fat * servings * 10) / 10,
           micros: scaleMicronutrients(selectedFood.nutrition.micros, servings),
-          source: "custom"
+          source: selectedFood.source
         };
         state.logs[state.date] = [...currentEntries(), { ...item, logId: Date.now() + Math.random() }];
         persist();
@@ -1720,7 +1717,7 @@
           <div class="meal-group">
             <div class="meal-heading"><span>${escapeHtml(meal)}</span><small>${group.reduce((n, item) => n + (Number(item.calories) || 0), 0).toLocaleString()} kcal</small></div>
             ${group.map(item => `<div class="log-entry">
-              <div><div class="log-entry-name">${escapeHtml(item.name)}</div><div class="log-entry-info">${escapeHtml(item.hall || "U-M Dining")}${item.servingSize ? " · " + escapeHtml(item.servingSize) : ""} · P ${Math.round(item.protein || 0)}g · C ${Math.round(item.carbs || 0)}g · F ${Math.round(item.fat || 0)}g</div></div>
+              <div><div class="log-entry-name">${escapeHtml(item.name)}</div><div class="log-entry-info">${escapeHtml(logEntryOrigin(item))}${item.servingSize ? " · " + escapeHtml(item.servingSize) : ""} · P ${Math.round(item.protein || 0)}g · C ${Math.round(item.carbs || 0)}g · F ${Math.round(item.fat || 0)}g</div></div>
               <div class="entry-actions"><span class="entry-cal">${Math.round(item.calories || 0)} kcal</span><button class="remove-button" type="button" data-remove="${item.index}" aria-label="Remove ${escapeHtml(item.name)}" title="Remove">×</button></div>
             </div>`).join("")}
           </div>`).join("");
@@ -1740,6 +1737,16 @@
             <div class="settings-actions"><button class="secondary-button" id="cancel-goals" type="button">Cancel</button><button class="primary-button" id="save-goals" type="button">Save goals</button></div>
           </div>`;
         updateGoalMatch();
+      }
+      function logEntryOrigin(item) {
+        const source = String(item.source || "").trim().toLowerCase();
+        if (source === "live" || source === "sample") return item.hall || "U-M Dining";
+        if (source === "usda") return "USDA";
+        if (source === "brand") return "Brand";
+        if (source === "open food facts") return "Open Food Facts";
+        if (source === "barcode") return "Scanned";
+        if (source === "custom") return "Custom";
+        return item.hall || "Custom";
       }
       function render() {
         renderDateNavigation();
@@ -1859,7 +1866,7 @@
         const item = {
           id: "custom-" + Date.now(),
           name: String(values.get("name")).trim(),
-          hall: String(values.get("hall")),
+          hall: null,
           meal,
           category: meal,
           servingSize: servingDescription
@@ -1870,7 +1877,7 @@
           carbs: Number(values.get("carbs")),
           fat: Number(values.get("fat")),
           micros: scaleMicronutrients(customEntryMicros, servings),
-          source: "custom"
+          source: barcode ? "Barcode" : "custom"
         };
         if (barcode) item.barcode = barcode;
         if (!item.name || !Number.isFinite(servings) || servings <= 0 ||
@@ -1983,7 +1990,6 @@
         }
         form.hidden = false;
         $("custom-toggle").setAttribute("aria-expanded", "true");
-        form.querySelector('[name="hall"]').value = state.selectedHall;
         form.querySelector('[name="name"]').focus();
       });
       $("cancel-custom").addEventListener("click", () => {
