@@ -54,34 +54,34 @@
     .calendar-button { background: var(--navy); color: #fff; }
     .calendar-button:hover { background: #164873; }
     .date-picker-input { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-    .overview { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.45fr); gap: 14px; margin-bottom: 18px; }
+    .overview { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.45fr); gap: 18px; margin-bottom: 22px; }
     .card { border: 1px solid var(--line); border-radius: 16px; background: var(--paper); box-shadow: var(--shadow); }
-    .calorie-card { display: flex; align-items: center; gap: 15px; min-width: 0; min-height: 160px; padding: 18px; border-color: #efdfa4; background: linear-gradient(125deg, #fff8d8, #fff 72%); }
-    .ring { --progress: 0deg; position: relative; flex: 0 0 100px; width: 100px; height: 100px; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--maize) var(--progress), #f2e9c4 0); }
-    .ring:before { position: absolute; width: 81px; height: 81px; border-radius: 50%; background: #fffdf6; content: ""; }
+    .calorie-card { display: flex; align-items: center; gap: 22px; min-width: 0; min-height: 190px; padding: 20px 18px; border-color: #efdfa4; background: linear-gradient(125deg, #fff8d8, #fff 72%); }
+    .ring { --progress: 0deg; position: relative; flex: 0 0 138px; width: 138px; height: 138px; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--maize) var(--progress), #f2e9c4 0); }
+    .ring:before { position: absolute; width: 112px; height: 112px; border-radius: 50%; background: #fffdf6; content: ""; }
     .ring-content { z-index: 1; text-align: center; }
-    .ring-content strong { display: block; color: var(--navy); font-size: 24px; letter-spacing: -.8px; }
-    .ring-content span { color: var(--muted); font-size: 10px; font-weight: 650; }
+    .ring-content strong { display: block; color: var(--navy); font-size: 30px; line-height: 1.05; letter-spacing: -.8px; }
+    .ring-content span { color: var(--muted); font-size: 10px; font-weight: 650; line-height: 1.25; }
     .calorie-copy { min-width: 0; }
     .calorie-copy .label { color: var(--muted); font-size: 11px; font-weight: 650; }
     .calorie-copy h2 { margin: 6px 0 3px; color: var(--navy); font-size: 22px; letter-spacing: -.7px; }
     .calorie-copy p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
     .calorie-copy .remaining { margin-top: 7px; color: var(--blue); font-weight: 700; }
-    .macro-card { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: center; gap: 12px; min-width: 0; padding: 17px 15px; border-color: #d7e6f4; background: linear-gradient(125deg, #edf6ff, #fff 75%); }
+    .macro-card { display: flex; flex-direction: column; justify-content: center; gap: 13px; min-width: 0; padding: 20px 18px; border-color: #d7e6f4; background: linear-gradient(125deg, #edf6ff, #fff 75%); }
     .breakdown-trigger { width: 100%; color: inherit; text-align: left; cursor: pointer; transition: transform .16s ease, box-shadow .16s ease; }
     .breakdown-trigger:hover { box-shadow: 0 14px 30px rgba(8,47,73,.12); }
     .breakdown-trigger:active { transform: scale(.99); }
     .breakdown-hint { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 6px; margin-top: -7px; color: #647587; font-size: 10px; font-weight: 700; }
     .breakdown-hint span { color: var(--blue); font-size: 15px; line-height: 1; }
-    .macro { min-width: 0; }
-    .macro-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 10px; }
-    .macro-name { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 12px; font-weight: 720; }
+    .macro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "heading values" "bar bar"; align-items: center; gap: 5px 12px; flex: 1; min-width: 0; }
+    .macro-top { grid-area: heading; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; margin-bottom: 0; }
+    .macro-name { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--ink); font-size: 13px; font-weight: 720; }
     .macro-icon { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 8px; color: #fff; background: var(--blue); font-size: 12px; font-weight: 800; }
-    .macro-percent { color: var(--muted); font-size: 10px; font-weight: 650; }
-    .macro-values { display: flex; align-items: baseline; gap: 4px; margin-bottom: 10px; }
-    .macro-values strong { color: var(--navy); font-size: 22px; letter-spacing: -.6px; }
-    .macro-values span { color: var(--muted); font-size: 11px; }
-    .bar { height: 7px; overflow: hidden; border-radius: 9px; background: #edf1f5; }
+    .macro-percent { color: var(--muted); font-size: 11px; font-weight: 650; }
+    .macro-values { grid-area: values; display: flex; align-items: baseline; justify-content: flex-end; gap: 5px; min-width: 0; margin-bottom: 0; }
+    .macro-values strong { color: var(--navy); font-size: 23px; letter-spacing: -.6px; }
+    .macro-values span { color: var(--muted); font-size: 12px; }
+    .bar { grid-area: bar; height: 9px; overflow: hidden; border-radius: 9px; background: #edf1f5; }
     .bar > i { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--blue); transition: width .25s ease; }
     .macro:nth-child(2) .macro-icon { background: #e7a900; color: #302600; }
     .macro:nth-child(2) .bar > i { background: #e7a900; }
@@ -448,24 +448,25 @@
     .menu-list { padding-top: 6px; }
     @media (max-width: 850px) {
       main { padding: 16px 20px calc(160px + env(safe-area-inset-bottom)); }
-      .overview { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
-      .calorie-card { min-height: 132px; gap: 9px; padding: 13px; }
-      .ring { flex-basis: 76px; width: 76px; height: 76px; }
-      .ring:before { width: 62px; height: 62px; }
-      .ring-content strong { font-size: 19px; }
+      .overview { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 16px; }
+      .calorie-card { min-height: 156px; gap: 14px; padding: 16px 14px; }
+      .ring { flex-basis: 94px; width: 94px; height: 94px; }
+      .ring:before { width: 76px; height: 76px; }
+      .ring-content strong { font-size: 22px; }
       .ring-content span { font-size: 8px; }
       .calorie-copy .label { font-size: 10px; }
-      .calorie-copy h2 { font-size: 18px; }
+      .calorie-copy h2 { font-size: 19px; }
       .calorie-copy p { font-size: 9px; }
       .calorie-copy .remaining { margin-top: 5px; }
-      .macro-card { min-height: 132px; gap: 7px; padding: 12px 9px; }
-      .macro-top { align-items: flex-start; flex-direction: column; gap: 4px; margin-bottom: 8px; }
-      .macro-name { gap: 4px; font-size: 10px; }
-      .macro-icon { width: 21px; height: 21px; flex-basis: 21px; font-size: 10px; }
-      .macro-values { flex-wrap: wrap; gap: 2px 3px; margin-bottom: 7px; }
-      .macro-values strong { font-size: 17px; }
+      .macro-card { min-height: 156px; gap: 11px; padding: 16px 14px; }
+      .macro { gap: 4px 8px; }
+      .macro-top { align-items: center; flex-direction: row; gap: 6px; margin-bottom: 0; }
+      .macro-name { gap: 5px; font-size: 11px; }
+      .macro-icon { width: 22px; height: 22px; flex-basis: 22px; font-size: 10px; }
+      .macro-values { flex-wrap: nowrap; gap: 3px; margin-bottom: 0; }
+      .macro-values strong { font-size: 18px; }
       .macro-values span, .macro-percent { font-size: 9px; }
-      .bar { height: 6px; }
+      .bar { height: 8px; }
       .content-grid { grid-template-columns: 1fr; }
       .menu-list { max-height: 460px; }
       .hall-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -482,7 +483,24 @@
       .date-navigation { gap: 4px; padding: 4px; }
       .date-nav-button, .calendar-button { width: 40px; height: 42px; }
       .date-current { min-width: 136px; padding: 4px 8px; }
-      .overview { gap: 12px; margin-bottom: 14px; }
+      .overview { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-bottom: 20px; }
+      .calorie-card { min-height: 180px; gap: 22px; padding: 20px 18px; }
+      .ring { flex-basis: 138px; width: 138px; height: 138px; }
+      .ring:before { width: 112px; height: 112px; }
+      .ring-content strong { font-size: 30px; }
+      .ring-content span { font-size: 10px; }
+      .calorie-copy .label { font-size: 11px; }
+      .calorie-copy h2 { font-size: 22px; }
+      .calorie-copy p { font-size: 10px; }
+      .macro-card { min-height: 180px; gap: 13px; padding: 20px 18px; }
+      .macro { gap: 5px 12px; }
+      .macro-top { gap: 8px; }
+      .macro-name { gap: 8px; font-size: 13px; }
+      .macro-icon { width: 25px; height: 25px; flex-basis: 25px; font-size: 12px; }
+      .macro-values { gap: 5px; }
+      .macro-values strong { font-size: 23px; }
+      .macro-values span, .macro-percent { font-size: 11px; }
+      .bar { height: 9px; }
       .card { border-radius: 13px; }
       .app-tab { min-height: 56px; font-size: 9px; }
       .new-entry-options { grid-template-columns: minmax(0, 1fr); gap: 11px; }
@@ -511,21 +529,6 @@
       .hall-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px 14px; }
       .hall-tab { min-height: 46px; font-size: 12px; }
       .hall-meal-status { min-height: 52px; flex-wrap: wrap; padding: 12px 14px 0; font-size: 14px; }
-      .overview { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
-      .calorie-card { min-height: 124px; gap: 7px; padding: 10px; }
-      .ring { flex-basis: 66px; width: 66px; height: 66px; }
-      .ring:before { width: 54px; height: 54px; }
-      .ring-content strong { font-size: 16px; }
-      .ring-content span { font-size: 7px; }
-      .calorie-copy .label { font-size: 9px; }
-      .calorie-copy h2 { font-size: 16px; }
-      .calorie-copy p { font-size: 8px; }
-      .macro-card { min-height: 124px; gap: 5px; padding: 10px 7px; }
-      .macro-top { gap: 3px; margin-bottom: 7px; }
-      .macro-name { gap: 3px; font-size: 9px; }
-      .macro-icon { width: 18px; height: 18px; flex-basis: 18px; font-size: 9px; }
-      .macro-values strong { font-size: 15px; }
-      .macro-values span, .macro-percent { font-size: 8px; }
       .breakdown-hint { font-size: 9px; }
       .content-grid { gap: 14px; }
       .section-head { align-items: flex-start; flex-direction: column; gap: 12px; padding: 16px 14px 13px; }
@@ -592,21 +595,19 @@
       .top-right { display: none; }
       main { padding-right: 12px; padding-left: 12px; }
       .overview { grid-template-columns: minmax(0, 1fr); }
-      .calorie-card { min-height: 112px; gap: 12px; padding: 13px; }
-      .ring { flex-basis: 76px; width: 76px; height: 76px; }
-      .ring:before { width: 62px; height: 62px; }
+      .calorie-card { min-height: 176px; gap: 16px; padding: 18px 14px; }
+      .ring { flex-basis: 132px; width: 132px; height: 132px; }
+      .ring:before { width: 106px; height: 106px; }
+      .ring-content strong { font-size: 28px; }
       .calorie-copy .label { font-size: 10px; }
       .calorie-copy h2 { font-size: 19px; }
       .calorie-copy p { font-size: 10px; }
-      .macro-card { min-height: 112px; gap: 8px; padding: 12px 10px; }
-      .macro-name { font-size: 10px; }
-      .macro-icon { width: 20px; height: 20px; flex-basis: 20px; }
-      .macro-values strong { font-size: 17px; }
-      .macro-values span, .macro-percent { font-size: 9px; }
-      .macro-card { gap: 6px; padding-right: 8px; padding-left: 8px; }
-      .macro-icon { width: 23px; height: 23px; flex-basis: 23px; }
+      .macro-card { min-height: 180px; gap: 13px; padding: 20px 14px; }
+      .macro { gap: 5px 8px; }
       .macro-name { gap: 5px; font-size: 11px; }
+      .macro-icon { width: 23px; height: 23px; flex-basis: 23px; }
       .macro-values strong { font-size: 18px; }
+      .macro-values span, .macro-percent { font-size: 9px; }
       .menu-actions { gap: 6px; }
       .sync-button { font-size: 11px; }
     }
