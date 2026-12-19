@@ -235,32 +235,41 @@ async function fetchJson(url, options) {
 }
 
 async function findOpenFoodFacts(codes) {
-  let httpStatus = null;
+  let offStatus = null;
   let error = "No matching product in Open Food Facts.";
   for (const version of ["v2", "v0"]) {
     const results = await Promise.all(codes.map(async code => {
-      const fields = "product_name,product_name_en,generic_name,generic_name_en,brands,serving_size,serving_quantity,serving_quantity_unit,nutriments,code";
-      const url = `${OPEN_FOOD_FACTS_URL}/${version}/product/${encodeURIComponent(code)}.json?fields=${encodeURIComponent(fields)}`;
+      const url = `${OPEN_FOOD_FACTS_URL}/${version}/product/${encodeURIComponent(code)}.json`;
       const response = await fetchJson(url, {
         headers: {
           Accept: "application/json",
           "User-Agent": "MaizeCal/1.0 (U-M dining nutrition tracker)"
         }
       });
-      if (response.status !== null) httpStatus = response.status;
-      if (response.error) error = response.error;
+      if (response.error) return { code, status: response.status, error: response.error, item: null };
       const body = response.data;
-      if (Number(body?.status) !== 1 || !body?.product) return null;
-      return normalizeOpenFoodFactsProduct(body.product, code);
+      if (Number(body?.status) !== 1 || !body?.product) {
+        return { code, status: response.status, error: null, item: null };
+      }
+      return {
+        code,
+        status: response.status,
+        error: null,
+        item: normalizeOpenFoodFactsProduct(body.product, code)
+      };
     }));
-    const item = results.find(Boolean);
-    if (item) return { item, httpStatus, error: null };
+    for (const result of results) {
+      if (result.status !== null) offStatus = result.status;
+      if (result.error) error = result.error;
+    }
+    const match = results.find(result => result.item);
+    if (match) return { item: match.item, offStatus: match.status, error: null };
   }
-  return { item: null, httpStatus, error };
+  return { item: null, offStatus, error };
 }
 
 async function findUsdaProduct(codes, apiKey) {
-  let httpStatus = null;
+  let usdaStatus = null;
   const results = await Promise.all(codes.map(async code => {
     const url = new URL(USDA_SEARCH_URL);
     url.searchParams.set("api_key", apiKey);
@@ -273,33 +282,63 @@ async function findUsdaProduct(codes, apiKey) {
       },
       body: JSON.stringify({ query: code, dataType: ["Branded"], pageSize: 50, pageNumber: 1 })
     });
-    if (response.status !== null) httpStatus = response.status;
+    if (response.status !== null) usdaStatus = response.status;
     if (response.error) return { code, error: response.error, status: response.status };
     const foods = Array.isArray(response.data?.foods) ? response.data.foods : [];
     const matchingFood = foods.find(food => String(food.gtinUpc || "").replace(/\D/g, "") === code);
     const item = matchingFood ? normalizeUsdaFood(matchingFood) : null;
-    return { code, item, error: null, status: response.status };
+    return {
+      code,
+      item,
+      error: matchingFood && !item
+        ? "USDA matched the GTIN/UPC but did not provide complete macros."
+        : null,
+      status: response.status
+    };
   }));
   const match = results.find(result => result.item);
-  if (match) return { item: match.item, httpStatus: match.status, error: null };
+  if (match) return { item: match.item, usdaStatus: match.status, error: null };
   const failure = results.find(result => result.error);
   return {
     item: null,
-    httpStatus: failure?.status ?? httpStatus,
+    usdaStatus: failure?.status ?? usdaStatus,
     error: failure?.error || "No exact GTIN/UPC match in USDA FoodData Central."
   };
 }
 
-function responseBody({ found, source, codeTried, httpStatus, error, item }) {
-  return { found, source, codeTried, httpStatus, error, item };
+function responseBody({
+  found,
+  source,
+  candidatesTried,
+  offStatus,
+  usdaStatus,
+  usdaConfigured,
+  error,
+  item
+}) {
+  const httpStatus = usdaStatus ?? offStatus;
+  return {
+    found,
+    source,
+    candidatesTried,
+    offStatus,
+    usdaStatus,
+    usdaConfigured,
+    error,
+    item,
+    codeTried: candidatesTried,
+    httpStatus
+  };
 }
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
+  const usdaConfigured = Boolean(process.env.USDA_API_KEY);
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
     return res.status(405).json(responseBody({
-      found: false, source: "None", codeTried: [], httpStatus: 405,
+      found: false, source: "None", candidatesTried: [], offStatus: null,
+      usdaStatus: null, usdaConfigured,
       error: "Use a GET request for barcode lookup.", item: null
     }));
   }
@@ -308,13 +347,15 @@ module.exports = async function handler(req, res) {
   const codes = candidateCodes(rawCode).filter(Boolean);
   if (!codes.length) {
     return res.status(400).json(responseBody({
-      found: false, source: "None", codeTried: [], httpStatus: 400,
+      found: false, source: "None", candidatesTried: [], offStatus: null,
+      usdaStatus: null, usdaConfigured,
       error: "The barcode must contain at least one digit.", item: null
     }));
   }
   if (codes.some(code => code.length > 32)) {
     return res.status(400).json(responseBody({
-      found: false, source: "None", codeTried: codes, httpStatus: 400,
+      found: false, source: "None", candidatesTried: codes, offStatus: null,
+      usdaStatus: null, usdaConfigured,
       error: "The barcode is too long to look up.", item: null
     }));
   }
@@ -322,16 +363,18 @@ module.exports = async function handler(req, res) {
   const offResult = await findOpenFoodFacts(codes);
   if (offResult.item) {
     return res.status(200).json(responseBody({
-      found: true, source: "Open Food Facts", codeTried: codes,
-      httpStatus: offResult.httpStatus, error: null, item: offResult.item
+      found: true, source: "Open Food Facts", candidatesTried: codes,
+      offStatus: offResult.offStatus, usdaStatus: null, usdaConfigured,
+      error: null, item: offResult.item
     }));
   }
 
   const apiKey = process.env.USDA_API_KEY;
   if (!apiKey) {
+    console.error("USDA_API_KEY is missing; the USDA barcode fallback is not configured.");
     return res.status(200).json(responseBody({
-      found: false, source: "None", codeTried: codes,
-      httpStatus: 503,
+      found: false, source: "None", candidatesTried: codes,
+      offStatus: offResult.offStatus, usdaStatus: null, usdaConfigured: false,
       error: `${offResult.error} USDA fallback is unavailable because USDA_API_KEY is not configured.`,
       item: null
     }));
@@ -340,13 +383,15 @@ module.exports = async function handler(req, res) {
   const usdaResult = await findUsdaProduct(codes, apiKey);
   if (usdaResult.item) {
     return res.status(200).json(responseBody({
-      found: true, source: "USDA", codeTried: codes,
-      httpStatus: usdaResult.httpStatus, error: null, item: usdaResult.item
+      found: true, source: "USDA", candidatesTried: codes,
+      offStatus: offResult.offStatus, usdaStatus: usdaResult.usdaStatus,
+      usdaConfigured, error: null, item: usdaResult.item
     }));
   }
   return res.status(200).json(responseBody({
-    found: false, source: "None", codeTried: codes,
-    httpStatus: usdaResult.httpStatus ?? offResult.httpStatus,
+    found: false, source: "None", candidatesTried: codes,
+    offStatus: offResult.offStatus, usdaStatus: usdaResult.usdaStatus,
+    usdaConfigured,
     error: `${offResult.error} ${usdaResult.error}`,
     item: null
   }));
