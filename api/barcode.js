@@ -207,9 +207,10 @@ function candidateCodes(rawCode) {
 }
 
 async function fetchJson(url, options) {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  let timeoutId;
   try {
+    const controller = new AbortController();
+    timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     const response = await fetch(url, { ...options, signal: controller.signal });
     const text = await response.text();
     let data = null;
@@ -230,7 +231,7 @@ async function fetchJson(url, options) {
       error: timedOut ? "The lookup request timed out." : "The lookup service could not be reached."
     };
   } finally {
-    clearTimeout(timeoutId);
+    if (timeoutId) clearTimeout(timeoutId);
   }
 }
 
@@ -332,67 +333,81 @@ function responseBody({
 }
 
 module.exports = async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store");
-  const usdaConfigured = Boolean(process.env.USDA_API_KEY);
-  if (req.method !== "GET") {
-    res.setHeader("Allow", "GET");
-    return res.status(405).json(responseBody({
-      found: false, source: "None", candidatesTried: [], offStatus: null,
-      usdaStatus: null, usdaConfigured,
-      error: "Use a GET request for barcode lookup.", item: null
-    }));
-  }
+  try {
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+    const query = req?.query || {};
+    if (query.ping === "1") {
+      return res.status(200).json({
+        ok: true,
+        route: "/api/barcode"
+      });
+    };
 
-  const rawCode = typeof req.query?.code === "string" ? req.query.code : "";
-  const codes = candidateCodes(rawCode).filter(Boolean);
-  if (!codes.length) {
-    return res.status(400).json(responseBody({
-      found: false, source: "None", candidatesTried: [], offStatus: null,
-      usdaStatus: null, usdaConfigured,
-      error: "The barcode must contain at least one digit.", item: null
-    }));
-  }
-  if (codes.some(code => code.length > 32)) {
-    return res.status(400).json(responseBody({
-      found: false, source: "None", candidatesTried: codes, offStatus: null,
-      usdaStatus: null, usdaConfigured,
-      error: "The barcode is too long to look up.", item: null
-    }));
-  }
+    const usdaConfigured = Boolean(process.env.USDA_API_KEY);
+    if (req?.method !== "GET") {
+      return res.status(200).json(responseBody({
+        found: false, source: "None", candidatesTried: [], offStatus: null,
+        usdaStatus: null, usdaConfigured,
+        error: "Use a GET request for barcode lookup.", item: null
+      }));
+    }
 
-  const offResult = await findOpenFoodFacts(codes);
-  if (offResult.item) {
-    return res.status(200).json(responseBody({
-      found: true, source: "Open Food Facts", candidatesTried: codes,
-      offStatus: offResult.offStatus, usdaStatus: null, usdaConfigured,
-      error: null, item: offResult.item
-    }));
-  }
+    const rawCode = typeof query.code === "string" ? query.code : "";
+    const codes = candidateCodes(rawCode).filter(Boolean);
+    if (!codes.length) {
+      return res.status(200).json(responseBody({
+        found: false, source: "None", candidatesTried: [], offStatus: null,
+        usdaStatus: null, usdaConfigured,
+        error: "The barcode must contain at least one digit.", item: null
+      }));
+    }
+    if (codes.some(code => code.length > 32)) {
+      return res.status(200).json(responseBody({
+        found: false, source: "None", candidatesTried: codes, offStatus: null,
+        usdaStatus: null, usdaConfigured,
+        error: "The barcode is too long to look up.", item: null
+      }));
+    }
 
-  const apiKey = process.env.USDA_API_KEY;
-  if (!apiKey) {
-    console.error("USDA_API_KEY is missing; the USDA barcode fallback is not configured.");
+    const offResult = await findOpenFoodFacts(codes);
+    if (offResult.item) {
+      return res.status(200).json(responseBody({
+        found: true, source: "Open Food Facts", candidatesTried: codes,
+        offStatus: offResult.offStatus, usdaStatus: null, usdaConfigured,
+        error: null, item: offResult.item
+      }));
+    }
+
+    const apiKey = process.env.USDA_API_KEY;
+    if (!apiKey) {
+      console.error("USDA_API_KEY is missing; the USDA barcode fallback is not configured.");
+      return res.status(200).json(responseBody({
+        found: false, source: "None", candidatesTried: codes,
+        offStatus: offResult.offStatus, usdaStatus: null, usdaConfigured: false,
+        error: `${offResult.error} USDA fallback is unavailable because USDA_API_KEY is not configured.`,
+        item: null
+      }));
+    }
+
+    const usdaResult = await findUsdaProduct(codes, apiKey);
+    if (usdaResult.item) {
+      return res.status(200).json(responseBody({
+        found: true, source: "USDA", candidatesTried: codes,
+        offStatus: offResult.offStatus, usdaStatus: usdaResult.usdaStatus,
+        usdaConfigured, error: null, item: usdaResult.item
+      }));
+    }
     return res.status(200).json(responseBody({
       found: false, source: "None", candidatesTried: codes,
-      offStatus: offResult.offStatus, usdaStatus: null, usdaConfigured: false,
-      error: `${offResult.error} USDA fallback is unavailable because USDA_API_KEY is not configured.`,
+      offStatus: offResult.offStatus, usdaStatus: usdaResult.usdaStatus,
+      usdaConfigured,
+      error: `${offResult.error} ${usdaResult.error}`,
       item: null
     }));
+  } catch (error) {
+    console.error("Barcode API handler failed:", error);
+    const message = error instanceof Error ? error.message : String(error || "Unknown barcode API error.");
+    return res.status(500).json({ error: message });
   }
-
-  const usdaResult = await findUsdaProduct(codes, apiKey);
-  if (usdaResult.item) {
-    return res.status(200).json(responseBody({
-      found: true, source: "USDA", candidatesTried: codes,
-      offStatus: offResult.offStatus, usdaStatus: usdaResult.usdaStatus,
-      usdaConfigured, error: null, item: usdaResult.item
-    }));
-  }
-  return res.status(200).json(responseBody({
-    found: false, source: "None", candidatesTried: codes,
-    offStatus: offResult.offStatus, usdaStatus: usdaResult.usdaStatus,
-    usdaConfigured,
-    error: `${offResult.error} ${usdaResult.error}`,
-    item: null
-  }));
-};
+}

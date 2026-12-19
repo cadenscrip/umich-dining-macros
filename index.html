@@ -149,6 +149,18 @@
     .custom-barcode-message .text-button { flex: 0 0 auto; padding: 5px 0; color: #315a78; }
     html.scanner-open { overflow: hidden; }
     body.scanner-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; }
+    html.food-log-open, body.food-log-open { overflow: hidden; }
+    .food-log-modal { position: fixed; inset: 0; z-index: 975; display: flex; align-items: center; justify-content: center; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: rgba(3, 15, 27, .62); }
+    .food-log-modal[hidden] { display: none; }
+    .food-log-modal:not([hidden]) { animation: overlay-enter .18s ease-out both; }
+    .food-log-modal-dialog { width: min(100%, 520px); max-height: min(90vh, 760px); max-height: min(90dvh, 760px); overflow-y: auto; overscroll-behavior: contain; border-radius: 16px; background: #fff; box-shadow: 0 22px 70px rgba(0,0,0,.3); animation: food-log-dialog-in .22s cubic-bezier(.2,.8,.2,1) both; will-change: transform, opacity; }
+    .food-log-modal-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px 12px; }
+    .food-log-modal-header h2 { margin: 0; color: var(--navy); font-size: 17px; }
+    .food-log-modal-close { display: grid; flex: 0 0 auto; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 11px; background: #edf3f8; color: var(--navy); font-size: 24px; }
+    .food-log-modal .selected-food { margin: 0; border: 0; border-radius: 0 0 16px 16px; box-shadow: none; }
+    html.barcode-entry-open, body.barcode-entry-open { overflow: hidden; }
+    body.barcode-entry-open::before { position: fixed; inset: 0; z-index: 980; background: rgba(3, 15, 27, .62); content: ""; animation: overlay-enter .18s ease-out both; }
+    body.barcode-entry-open #custom-form:not([hidden]) { position: fixed; top: max(16px, env(safe-area-inset-top)); bottom: max(16px, env(safe-area-inset-bottom)); left: 50%; z-index: 981; width: min(560px, calc(100vw - 32px)); max-height: none; margin: auto; overflow-y: auto; border: 0; background: #fff; box-shadow: 0 22px 70px rgba(0,0,0,.3); transform: translateX(-50%); animation: barcode-entry-modal-in .22s cubic-bezier(.2,.8,.2,1) both; will-change: transform, opacity; }
     .micronutrient-overlay { position: fixed; inset: 0; z-index: 950; display: flex; align-items: stretch; justify-content: stretch; overflow: hidden; overscroll-behavior: contain; background: var(--canvas); }
     .micronutrient-overlay[hidden] { display: none; }
     .micronutrient-overlay:not([hidden]) { animation: micronutrient-backdrop-in .22s ease-out both; }
@@ -351,12 +363,20 @@
     .food-search-screen .food-result strong { font-size: 14px; }
     .food-search-screen .food-result small { font-size: 11px; line-height: 1.45; }
     .food-search-screen:not([hidden]), .barcode-scanner-overlay:not([hidden]) { animation: overlay-enter .18s ease-out both; will-change: transform, opacity; }
+    @keyframes food-log-dialog-in {
+      from { opacity:  0; transform: translateY(12px) scale(.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes barcode-entry-modal-in {
+      from { opacity: 0; transform: translate(-50%, 12px) scale(.99); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
     @keyframes overlay-enter {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
     @media (prefers-reduced-motion: reduce) {
-      .food-search-screen:not([hidden]), .barcode-scanner-overlay:not([hidden]) { animation: none; will-change: auto; }
+      .food-search-screen:not([hidden]), .barcode-scanner-overlay:not([hidden]), .food-log-modal:not([hidden]), .food-log-modal-dialog, body.barcode-entry-open::before, body.barcode-entry-open #custom-form:not([hidden]) { animation: none; will-change: auto; }
       .micronutrient-overlay:not([hidden]), .micronutrient-overlay.closing, .micronutrient-drawer { animation: none; will-change: auto; }
     }
     .hall-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
@@ -592,7 +612,7 @@
         <div class="hall-meal-status" id="entry-meal-status" aria-live="polite"></div>
         <div class="custom-form-wrap">
           <form class="custom-form" id="custom-form" hidden>
-            <div class="custom-form-title">Enter the item and nutrition facts manually</div>
+            <div class="custom-form-title" id="custom-entry-title">Enter the item and nutrition facts manually</div>
             <div class="custom-fields">
               <label class="custom-name">Item name<input class="field" name="name" type="text" maxlength="80" placeholder="e.g. Grilled chicken bowl" required></label>
               <label class="custom-serving">Serving size<input class="field" name="servingSize" type="text" maxlength="60" placeholder="e.g. 1 cup or 100 g"></label>
@@ -676,26 +696,6 @@
         </div>
         <p class="new-entry-note">Search data from <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noopener noreferrer">USDA FoodData Central</a>; barcode lookups from <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener noreferrer">Open Food Facts</a>.</p>
         <div class="food-lookup-status" id="food-lookup-status" role="status" aria-live="polite"></div>
-        <article class="card selected-food" id="selected-food" hidden>
-          <div class="selected-food-body">
-            <h2 class="selected-food-name" id="selected-food-name"></h2>
-            <p class="selected-food-detail" id="selected-food-detail"></p>
-            <div class="selected-food-fields">
-              <label>Servings<input class="field" id="selected-food-servings" type="number" min="0.1" max="100" step="0.1" value="1"></label>
-              <label>Meal<select class="field" id="selected-food-meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Sides</option></select></label>
-            </div>
-            <div class="selected-food-nutrition" aria-live="polite">
-              <div class="selected-nutrient"><strong id="selected-food-calories">0</strong><span>kcal</span></div>
-              <div class="selected-nutrient"><strong id="selected-food-protein">0 g</strong><span>Protein</span></div>
-              <div class="selected-nutrient"><strong id="selected-food-carbs">0 g</strong><span>Carbs</span></div>
-              <div class="selected-nutrient"><strong id="selected-food-fat">0 g</strong><span>Fat</span></div>
-            </div>
-          </div>
-          <div class="selected-food-footer">
-            <button class="secondary-button" id="discard-selected-food" type="button">Choose another</button>
-            <button class="primary-button" id="add-selected-food" type="button">Add to Daily Log</button>
-          </div>
-        </article>
       </div>
     </section>
 
@@ -716,6 +716,34 @@
 
     <p class="fine-print">Nutrition information is for general reference only and may vary by serving size or preparation. U-M notes that menus can change and third-party apps are not endorsed; check the <a href="https://dining.umich.edu/menus-locations/dining-halls/" target="_blank" rel="noopener noreferrer" style="color:inherit">official U-M dining menus</a> for current offerings and allergen details. Your log is saved only in this browser.</p>
   </main>
+  <section class="food-log-modal" id="food-log-modal" role="dialog" aria-modal="true" aria-labelledby="food-log-modal-title" hidden>
+    <div class="food-log-modal-dialog">
+      <header class="food-log-modal-header">
+        <h2 id="food-log-modal-title">Add food to your log</h2>
+        <button class="food-log-modal-close" id="close-food-log" type="button" aria-label="Close food logging">×</button>
+      </header>
+      <article class="card selected-food" id="selected-food" hidden>
+        <div class="selected-food-body">
+          <h3 class="selected-food-name" id="selected-food-name"></h3>
+          <p class="selected-food-detail" id="selected-food-detail"></p>
+          <div class="selected-food-fields">
+            <label>Servings<input class="field" id="selected-food-servings" type="number" min="0.1" max="100" step="0.1" value="1"></label>
+            <label>Meal<select class="field" id="selected-food-meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Sides</option></select></label>
+          </div>
+          <div class="selected-food-nutrition" aria-live="polite">
+            <div class="selected-nutrient"><strong id="selected-food-calories">0</strong><span>kcal</span></div>
+            <div class="selected-nutrient"><strong id="selected-food-protein">0 g</strong><span>Protein</span></div>
+            <div class="selected-nutrient"><strong id="selected-food-carbs">0 g</strong><span>Carbs</span></div>
+            <div class="selected-nutrient"><strong id="selected-food-fat">0 g</strong><span>Fat</span></div>
+          </div>
+        </div>
+        <div class="selected-food-footer">
+          <button class="secondary-button" id="discard-selected-food" type="button">Choose another</button>
+          <button class="primary-button" id="add-selected-food" type="button">Add to Daily Log</button>
+        </div>
+      </article>
+    </div>
+  </section>
   <section class="micronutrient-overlay" id="micronutrient-screen" role="dialog" aria-modal="true" aria-labelledby="micronutrient-heading" hidden>
     <div class="micronutrient-drawer">
       <header class="micronutrient-header">
@@ -848,6 +876,8 @@
       let foodSearchRequest = 0;
       let foodSearchTimer = null;
       let selectedFood = null;
+      let foodLogHistoryEntry = false;
+      let barcodeEntryModalHistoryEntry = false;
       let customEntryMicros = null;
       let qrLibraryPromise = null;
       let barcodeScanner = null;
@@ -862,6 +892,7 @@
       let lastDecodedRaw = "";
       let scannerFacingMode = "environment";
       let scannerHistoryEntry = false;
+      let scannerHistoryResolve = null;
       let scannerScrollLocked = false;
       let scannerScrollY = 0;
       let micronutrientHistoryEntry = false;
@@ -895,6 +926,13 @@
           if (Number.isFinite(value) && value >= 0) normalized[key] = value;
         });
         return normalized;
+      }
+      function roundMicronutrients(micros) {
+        const rounded = normalizeMicronutrients(micros);
+        micronutrientDefinitions.forEach(({ key }) => {
+          rounded[key] = Math.round(rounded[key] * 10) / 10;
+        });
+        return rounded;
       }
       function scaleMicronutrients(micros, multiplier) {
         const normalized = normalizeMicronutrients(micros);
@@ -967,12 +1005,24 @@
         document.body.style.top = `-${scannerScrollY}px`;
         scannerScrollLocked = true;
       }
-      function closeScannerOverlay(fromPopState) {
+      async function closeScannerOverlay(fromPopState) {
         const overlay = $("barcode-scanner");
         if (!overlay.hidden) overlay.hidden = true;
+        let historyTransition = null;
         if (scannerHistoryEntry) {
           scannerHistoryEntry = false;
-          if (!fromPopState) history.back();
+          if (!fromPopState) {
+            historyTransition = new Promise(resolve => {
+              scannerHistoryResolve = resolve;
+              history.back();
+              window.setTimeout(() => {
+                if (scannerHistoryResolve === resolve) {
+                  scannerHistoryResolve = null;
+                  resolve();
+                }
+              }, 150);
+            });
+          }
         }
         if (scannerScrollLocked) {
           document.documentElement.classList.remove("scanner-open");
@@ -981,6 +1031,7 @@
           window.scrollTo(0, scannerScrollY);
           scannerScrollLocked = false;
         }
+        if (historyTransition) await historyTransition;
       }
       function waitForScannerLayout() {
         return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -1150,7 +1201,7 @@
           fat: Number(product.fat)
         };
         if (Object.values(values).some(value => !Number.isFinite(value) || value < 0)) return null;
-        const micros = normalizeMicronutrients(product.micros);
+        const micros = roundMicronutrients(product.micros);
         const servingSize = Number(product.servingSize);
         const servingUnit = String(product.servingUnit || "g").trim();
         const serving = String(product.servingLabel || "").trim() || (Number.isFinite(servingSize) && servingSize > 0
@@ -1197,6 +1248,31 @@
             formatNutritionValue(name, value) + (name === "calories" ? "" : " g");
         });
       }
+      function openFoodLogModal() {
+        const modal = $("food-log-modal");
+        if (!modal.hidden) return;
+        modal.hidden = false;
+        document.documentElement.classList.add("food-log-open");
+        document.body.classList.add("food-log-open");
+        history.pushState({ foodLogOpen: true }, "", location.href);
+        foodLogHistoryEntry = true;
+      }
+      function closeFoodLogModal(fromPopState) {
+        const modal = $("food-log-modal");
+        if (modal.hidden) {
+          if (fromPopState) foodLogHistoryEntry = false;
+          return;
+        }
+        modal.hidden = true;
+        $("selected-food").hidden = true;
+        document.documentElement.classList.remove("food-log-open");
+        document.body.classList.remove("food-log-open");
+        selectedFood = null;
+        if (foodLogHistoryEntry) {
+          foodLogHistoryEntry = false;
+          if (!fromPopState) history.back();
+        }
+      }
       function selectFood(product) {
         const name = getFoodName(product);
         const nutrition = ["USDA", "Brand", "Open Food Facts"].includes(product.source)
@@ -1217,7 +1293,7 @@
         $("selected-food-servings").value = "1";
         $("selected-food").hidden = false;
         renderSelectedFoodNutrition();
-        $("selected-food").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        openFoodLogModal();
         setFoodLookupStatus("Food selected. Adjust servings, then add it to your daily log.");
         return true;
       }
@@ -1335,13 +1411,12 @@
           protein: Math.round(selectedFood.nutrition.protein * servings * 10) / 10,
           carbs: Math.round(selectedFood.nutrition.carbs * servings * 10) / 10,
           fat: Math.round(selectedFood.nutrition.fat * servings * 10) / 10,
-          micros: scaleMicronutrients(selectedFood.nutrition.micros, servings),
+          micros: roundMicronutrients(scaleMicronutrients(selectedFood.nutrition.micros, servings)),
           source: selectedFood.source
         };
         state.logs[state.date] = [...currentEntries(), { ...item, logId: Date.now() + Math.random() }];
         persist();
-        selectedFood = null;
-        $("selected-food").hidden = true;
+        closeFoodLogModal(false);
         render();
         showToast(item.name + " added to your log");
       }
@@ -1359,6 +1434,24 @@
       function barcodeFallbackMessage(diagnostic) {
         return diagnostic + (/[.!?]$/.test(diagnostic) ? " " : ". ") +
           "Enter macros or switch to USDA search.";
+      }
+      function closeBarcodeCustomEntryModal(fromPopState) {
+        if (!document.body.classList.contains("barcode-entry-open")) {
+          if (fromPopState) barcodeEntryModalHistoryEntry = false;
+          return;
+        }
+        document.documentElement.classList.remove("barcode-entry-open");
+        document.body.classList.remove("barcode-entry-open");
+        const form = $("custom-form");
+        form.hidden = true;
+        form.removeAttribute("role");
+        form.removeAttribute("aria-modal");
+        form.removeAttribute("aria-labelledby");
+        $("custom-toggle").setAttribute("aria-expanded", "false");
+        if (barcodeEntryModalHistoryEntry) {
+          barcodeEntryModalHistoryEntry = false;
+          if (!fromPopState) history.back();
+        }
       }
       function partialBarcodeNutrition(product) {
         const perServing = openFoodFactsNutritionAtSuffix(product, "serving");
@@ -1411,10 +1504,17 @@
           });
         }
         form.hidden = false;
+        form.setAttribute("role", "dialog");
+        form.setAttribute("aria-modal", "true");
+        form.setAttribute("aria-labelledby", "custom-entry-title");
+        document.documentElement.classList.add("barcode-entry-open");
+        document.body.classList.add("barcode-entry-open");
+        history.pushState({ barcodeEntryModalOpen: true }, "", location.href);
+        barcodeEntryModalHistoryEntry = true;
         $("custom-toggle").setAttribute("aria-expanded", "true");
         form.elements.namedItem("calories").focus();
       }
-      async function runBarcodeLookup(rawCode, source) {
+      async function lookupBarcode(rawCode) {
         if (isHandlingScan) return;
         isHandlingScan = true;
         const rawBarcode = String(rawCode ?? "").trim();
@@ -1442,7 +1542,7 @@
 
           const pending = {
             found: false,
-            source: source === "camera" ? "Camera scan" : "Manual lookup",
+            source: "Barcode lookup",
             candidatesTried: candidateCodes,
             offStatus: null,
             usdaStatus: null,
@@ -1464,6 +1564,9 @@
           } catch {
             throw new Error(`Barcode endpoint returned invalid JSON (HTTP ${response.status}).`);
           }
+          if (!response.ok) {
+            throw new Error(result?.error || `Barcode endpoint failed (HTTP ${response.status}).`);
+          }
           if (!result || typeof result !== "object" || typeof result.found !== "boolean") {
             throw new Error(`Barcode endpoint returned an invalid response (HTTP ${response.status}).`);
           }
@@ -1481,7 +1584,12 @@
           diagnosticElement.textContent = formatDiagnostic(result);
           diagnosticElement.hidden = false;
           if (result.found && result.item) {
-            if (selectFood(result.item)) {
+            const item = {
+              ...result.item,
+              source: result.source || result.item.source || "Open Food Facts",
+              micros: roundMicronutrients(result.item.micros)
+            };
+            if (selectFood(item)) {
               setFoodLookupStatus(formatDiagnostic(result));
               return;
             }
@@ -1594,7 +1702,7 @@
                 if (isHandlingScan) return;
                 lastDecodedRaw = String(decodedText);
                 $("scanner-last-code").textContent = "Decoded: " + lastDecodedRaw;
-                void runBarcodeLookup(lastDecodedRaw, "camera");
+                void lookupBarcode(lastDecodedRaw);
               },
               errorMessage => reportScannerDecodeError(errorMessage)
             );
@@ -1711,7 +1819,7 @@
           if ($("barcode-scanner").hidden) return;
           lastDecodedRaw = String(decodedText);
           $("scanner-last-code").textContent = "Still frame decoded: " + lastDecodedRaw;
-          await runBarcodeLookup(lastDecodedRaw, "camera");
+          await lookupBarcode(lastDecodedRaw);
         } catch (error) {
           const message = getErrorMessage(error);
           $("scanner-last-code").textContent = "Still-frame decode failed: " + message;
@@ -1741,7 +1849,7 @@
             $("new-entry-scan").disabled = false;
             $("capture-frame").disabled = true;
             $("barcode-reader").replaceChildren();
-            closeScannerOverlay(fromPopState);
+            await closeScannerOverlay(fromPopState);
             return true;
           }
           setScannerFeedback("Stopping camera...");
@@ -1751,11 +1859,11 @@
           if (barcodeScanner && !await stopAndClearScanner(barcodeScanner)) return false;
           $("new-entry-scan").disabled = false;
           $("capture-frame").disabled = true;
-          closeScannerOverlay(fromPopState);
+          await closeScannerOverlay(fromPopState);
           return true;
         }
         if (!scanner) {
-          closeScannerOverlay(fromPopState);
+          await closeScannerOverlay(fromPopState);
           $("capture-frame").disabled = true;
           $("barcode-reader").replaceChildren();
           return true;
@@ -1763,7 +1871,7 @@
         setScannerFeedback("Stopping camera...");
         if (!await stopAndClearScanner(scanner)) return false;
         $("capture-frame").disabled = true;
-        closeScannerOverlay(fromPopState);
+        await closeScannerOverlay(fromPopState);
         return true;
       }
       async function submitManualBarcode(event) {
@@ -1775,7 +1883,7 @@
           return;
         }
         if (isHandlingScan) return;
-        await runBarcodeLookup(barcode, "manual");
+        await lookupBarcode(barcode);
       }
       function currentEntries() {
         return Array.isArray(state.logs[state.date]) ? state.logs[state.date] : [];
@@ -2262,6 +2370,7 @@
         $("custom-barcode-message").hidden = true;
         customEntryMicros = null;
         form.hidden = true;
+        closeBarcodeCustomEntryModal(false);
         $("custom-toggle").setAttribute("aria-expanded", "false");
         render();
         showToast(item.name + " added to your log");
@@ -2367,6 +2476,7 @@
         $("custom-barcode-message").hidden = true;
         customEntryMicros = null;
         $("custom-form").hidden = true;
+        closeBarcodeCustomEntryModal(false);
         $("custom-toggle").setAttribute("aria-expanded", "false");
       });
       $("custom-form").addEventListener("input", event => {
@@ -2405,12 +2515,33 @@
         if (await activateAppTab($("scan-tab"))) await openFoodSearch();
       });
       window.addEventListener("popstate", () => {
-        if (!$("micronutrient-screen").hidden) closeMicronutrientDrawer(true);
+        const resolveScannerTransition = scannerHistoryResolve;
+        scannerHistoryResolve = null;
+        if (resolveScannerTransition) resolveScannerTransition();
+        if (!$("food-log-modal").hidden) closeFoodLogModal(true);
+        else if (document.body.classList.contains("barcode-entry-open")) closeBarcodeCustomEntryModal(true);
+        else if (!$("micronutrient-screen").hidden) closeMicronutrientDrawer(true);
         else if (!$("barcode-scanner").hidden) void stopBarcodeScanner(true);
-        else scannerHistoryEntry = false;
+        else {
+          foodLogHistoryEntry = false;
+          barcodeEntryModalHistoryEntry = false;
+          scannerHistoryEntry = false;
+        }
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !$("food-log-modal").hidden) closeFoodLogModal(false);
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && document.body.classList.contains("barcode-entry-open")) {
+          closeBarcodeCustomEntryModal(false);
+        }
       });
       document.addEventListener("keydown", event => {
         if (event.key === "Escape" && !$("barcode-scanner").hidden) void stopBarcodeScanner();
+      });
+      $("close-food-log").addEventListener("click", () => closeFoodLogModal(false));
+      $("food-log-modal").addEventListener("click", event => {
+        if (event.target === $("food-log-modal")) closeFoodLogModal(false);
       });
       $("open-food-search").addEventListener("click", openFoodSearch);
       $("close-food-search").addEventListener("click", closeFoodSearch);
@@ -2444,8 +2575,7 @@
       });
       $("selected-food-servings").addEventListener("input", renderSelectedFoodNutrition);
       $("discard-selected-food").addEventListener("click", () => {
-        selectedFood = null;
-        $("selected-food").hidden = true;
+        closeFoodLogModal(false);
       });
       $("add-selected-food").addEventListener("click", addSelectedFood);
       document.addEventListener("keydown", event => {
