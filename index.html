@@ -910,21 +910,22 @@
         return number * gramsPerUnit[source] / gramsPerUnit[target];
       }
       function foodServingGrams(product) {
-        const unit = String(product.serving_quantity_unit || "").trim().toLowerCase();
-        const quantity = Number(product.serving_quantity);
+        const unit = String(product?.serving_quantity_unit || "").trim().toLowerCase();
+        const quantity = Number(product?.serving_quantity);
         if (Number.isFinite(quantity) && quantity > 0 && ["g", "gram", "grams"].includes(unit)) return quantity;
-        const match = String(product.serving_size || "").match(/^\s*(\d+(?:\.\d+)?)\s*(g|grams?)\b/i);
+        const match = String(product?.serving_size || "").match(/^\s*(\d+(?:\.\d+)?)\s*(g|grams?)\b/i);
         return match ? Number(match[1]) : null;
       }
       function micronutrientsFromOpenFoodFacts(nutriments, suffix, servingGrams) {
         const micros = emptyMicronutrients();
+        const safeNutriments = nutriments && typeof nutriments === "object" ? nutriments : {};
         micronutrientDefinitions.forEach(({ key, unit, offUnit, offNames }) => {
           for (const name of offNames) {
-            let value = readNutrient(nutriments, [name + "_" + suffix]);
-            let sourceUnit = nutriments[name + "_unit"] || offUnit;
+            let value = readNutrient(safeNutriments, [name + "_" + suffix]);
+            let sourceUnit = safeNutriments[name + "_unit"] || offUnit;
             if (value === null && suffix === "serving" && Number.isFinite(servingGrams) && servingGrams > 0) {
-              value = readNutrient(nutriments, [name + "_100g"]);
-              sourceUnit = nutriments[name + "_unit"] || offUnit;
+              value = readNutrient(safeNutriments, [name + "_100g"]);
+              sourceUnit = safeNutriments[name + "_unit"] || offUnit;
               if (value !== null) value *= servingGrams / 100;
             }
             if (value === null) continue;
@@ -1059,55 +1060,59 @@
         return qrLibraryPromise;
       }
       function readNutrient(nutriments, keys) {
+        if (!nutriments || typeof nutriments !== "object") return null;
         for (const key of keys) {
-          const value = nutriments[key];
+          const value = nutriments?.[key];
           if (value === undefined || value === null || value === "") continue;
           const number = Number(value);
           if (Number.isFinite(number) && number >= 0) return number;
         }
         return null;
       }
-      function extractFoodNutrition(product) {
-        const nutriments = product && product.nutriments;
+      function openFoodFactsNutritionAtSuffix(product, suffix) {
+        const nutriments = product?.nutriments;
         if (!nutriments || typeof nutriments !== "object") return null;
-        const extract = suffix => {
-          let calories = readNutrient(nutriments, ["energy-kcal_" + suffix]);
-          if (calories === null) {
-            const kilojoules = readNutrient(nutriments, ["energy-kj_" + suffix]);
-            if (kilojoules !== null) calories = kilojoules / 4.184;
-          }
-          if (calories === null && suffix === "100g") {
-            calories = readNutrient(nutriments, ["energy-kcal_value"]);
-          }
-          const values = {
-            calories,
-            protein: readNutrient(nutriments, ["proteins_" + suffix]),
-            carbs: readNutrient(nutriments, ["carbohydrates_" + suffix]),
-            fat: readNutrient(nutriments, ["fat_" + suffix])
-          };
-          if (!Object.values(values).every(value => value !== null)) return null;
-          return {
-            ...values,
-            micros: micronutrientsFromOpenFoodFacts(
-              nutriments,
-              suffix,
-              suffix === "serving" ? foodServingGrams(product) : null
-            )
-          };
+        let calories = readNutrient(nutriments, ["energy-kcal_" + suffix]);
+        if (calories === null) {
+          const kilojoules = readNutrient(nutriments, ["energy-kj_" + suffix]);
+          if (kilojoules !== null) calories = kilojoules / 4.184;
+        }
+        if (calories === null && suffix === "100g") {
+          calories = readNutrient(nutriments, ["energy-kcal_value"]);
+        }
+        return {
+          calories,
+          protein: readNutrient(nutriments, ["proteins_" + suffix]),
+          carbs: readNutrient(nutriments, ["carbohydrates_" + suffix]),
+          fat: readNutrient(nutriments, ["fat_" + suffix])
         };
-        const perServing = extract("serving");
-        const perHundredGrams = extract("100g");
-        if (perServing) {
-          return { ...perServing, servingSize: String(product.serving_size || "1 serving") };
-        }
-        if (perHundredGrams) {
-          return { ...perHundredGrams, servingSize: "100 g" };
-        }
-        return null;
+      }
+      function hasCompleteFoodMacros(nutrition) {
+        return Boolean(nutrition) && Object.values(nutrition).every(value => value !== null && Number.isFinite(value));
+      }
+      function extractFoodNutrition(product) {
+        const perServing = openFoodFactsNutritionAtSuffix(product, "serving");
+        const perHundredGrams = openFoodFactsNutritionAtSuffix(product, "100g");
+        const suffix = hasCompleteFoodMacros(perServing)
+          ? "serving"
+          : hasCompleteFoodMacros(perHundredGrams)
+            ? "100g"
+            : null;
+        if (!suffix) return null;
+        const nutrition = suffix === "serving" ? perServing : perHundredGrams;
+        return {
+          ...nutrition,
+          micros: micronutrientsFromOpenFoodFacts(
+            product?.nutriments,
+            suffix,
+            suffix === "serving" ? foodServingGrams(product) : null
+          ),
+          servingSize: suffix === "serving" ? String(product?.serving_size || "1 serving") : "100 g"
+        };
       }
       function getFoodName(product) {
         if (!product || typeof product !== "object") return "";
-        return String(product.name || product.product_name_en || product.product_name || product.generic_name || "").trim();
+        return String(product?.name || product?.product_name_en || product?.product_name || product?.generic_name || "").trim();
       }
       function getSearchFoodNutrition(product) {
         if (!product || !["USDA", "Brand"].includes(product.source)) return null;
@@ -1174,7 +1179,7 @@
           setFoodLookupStatus("This product is missing a name or complete serving nutrition data.", true);
           return false;
         }
-        const brand = String(product.brand || product.brands || "").trim();
+        const brand = String(product?.brand || product?.brands || "").trim();
         selectedFood = { name, brand, source: product.source || "Open Food Facts", nutrition };
         $("selected-food-name").textContent = name;
         $("selected-food-detail").textContent = [
@@ -1313,57 +1318,168 @@
         render();
         showToast(item.name + " added to your log");
       }
+      function normalizeBarcode(rawCode) {
+        return String(rawCode ?? "").replace(/\D/g, "");
+      }
       function barcodeLookupCandidates(rawCode) {
-        const code = String(rawCode).trim();
+        const code = normalizeBarcode(rawCode);
+        if (!code) return [];
         const candidates = [code];
         if (/^\d{12}$/.test(code)) candidates.push("0" + code);
         else if (/^0\d{12}$/.test(code)) candidates.push(code.slice(1));
         return [...new Set(candidates)];
       }
+      function barcodeLookupFailure(kind, reason, url, error) {
+        return { kind, reason, url, error };
+      }
+      async function requestOpenFoodFactsProduct(code, version) {
+        const url = `https://world.openfoodfacts.org/api/${version}/product/${encodeURIComponent(code)}.json`;
+        if (typeof AbortController !== "function") {
+          return {
+            product: null,
+            failure: barcodeLookupFailure(
+              "network",
+              "Barcode lookup is unavailable because request timeouts are unsupported in this browser",
+              url,
+              new Error("AbortController is unavailable.")
+            )
+          };
+        }
+        const controller = new AbortController();
+        const timeoutId = window.setTimeout(() => controller.abort(), 8000);
+        try {
+          const response = await fetch(url, {
+            headers: { Accept: "application/json" },
+            signal: controller.signal
+          });
+          if (response.status === 404) {
+            return {
+              product: null,
+              failure: barcodeLookupFailure("not-found", "Not found in Open Food Facts", url, new Error("HTTP 404"))
+            };
+          }
+          if (response.status === 429) {
+            return {
+              product: null,
+              failure: barcodeLookupFailure("rate-limited", "Rate limited (HTTP 429)", url, new Error("HTTP 429"))
+            };
+          }
+          if (!response.ok) {
+            return {
+              product: null,
+              failure: barcodeLookupFailure(
+                "http",
+                `Open Food Facts returned HTTP ${response.status}`,
+                url,
+                new Error(`HTTP ${response.status}`)
+              )
+            };
+          }
+          const body = await response.text();
+          let result;
+          try {
+            result = JSON.parse(body);
+          } catch (error) {
+            return {
+              product: null,
+              failure: barcodeLookupFailure(
+                "non-json",
+                `Open Food Facts returned a non-JSON response (HTTP ${response.status})`,
+                url,
+                error
+              )
+            };
+          }
+          const product = result?.product;
+          if (Number(result?.status) === 1 && product && typeof product === "object" && !Array.isArray(product)) {
+            return { product: { ...product, code: product.code || code }, failure: null, url };
+          }
+          return {
+            product: null,
+            failure: barcodeLookupFailure(
+              "not-found",
+              "Not found in Open Food Facts",
+              url,
+              new Error(`Open Food Facts status was ${String(result?.status)} or product data was missing.`)
+            )
+          };
+        } catch (error) {
+          const timedOut = error?.name === "AbortError";
+          return {
+            product: null,
+            failure: barcodeLookupFailure(
+              timedOut ? "timeout" : "network",
+              timedOut ? "Request timed out" : "Network error contacting Open Food Facts",
+              url,
+              error
+            )
+          };
+        } finally {
+          window.clearTimeout(timeoutId);
+        }
+      }
+      function barcodeFailurePriority(failure) {
+        return { "not-found": 0, "non-json": 2, http: 2, network: 3, timeout: 3, "rate-limited": 4 }[failure?.kind] || 0;
+      }
       async function findOpenFoodFactsProduct(rawCode) {
-        let lastError = null;
-        for (const code of barcodeLookupCandidates(rawCode)) {
+        const candidates = barcodeLookupCandidates(rawCode);
+        const testedCodes = [];
+        let bestFailure = null;
+        if (!candidates.length) {
+          return {
+            product: null,
+            failure: barcodeLookupFailure(
+              "not-found",
+              "No digits found in barcode",
+              null,
+              new Error("The normalized barcode contains no digits.")
+            ),
+            testedCodes
+          };
+        }
+        for (const code of candidates) {
+          testedCodes.push(code);
           for (const version of ["v2", "v0"]) {
-            try {
-              const response = await fetch(
-                `https://world.openfoodfacts.org/api/${version}/product/${encodeURIComponent(code)}.json`,
-                { headers: { Accept: "application/json" } }
-              );
-              if (!response.ok) {
-                if (response.status !== 404) lastError = new Error(`Open Food Facts ${version} returned HTTP ${response.status}.`);
-                continue;
-              }
-              const result = await response.json();
-              if (result && result.status === 1 && result.product) {
-                return { product: { ...result.product, code: result.product.code || code }, error: null };
-              }
-            } catch (error) {
-              lastError = error;
+            const result = await requestOpenFoodFactsProduct(code, version);
+            if (result.product) return { ...result, testedCodes };
+            if (result.failure?.kind === "rate-limited") {
+              return { ...result, testedCodes };
+            }
+            if (!bestFailure || barcodeFailurePriority(result.failure) > barcodeFailurePriority(bestFailure)) {
+              bestFailure = result.failure;
             }
           }
         }
-        return { product: null, error: lastError };
+        return {
+          product: null,
+          failure: bestFailure || barcodeLookupFailure(
+            "not-found",
+            "Not found in Open Food Facts",
+            null,
+            new Error("No matching Open Food Facts product was found.")
+          ),
+          testedCodes
+        };
       }
       function partialBarcodeNutrition(product) {
-        const nutriments = product && product.nutriments;
-        if (!nutriments || typeof nutriments !== "object") return null;
-        const suffix = ["energy-kcal_serving", "proteins_serving", "carbohydrates_serving", "fat_serving"]
-          .some(key => readNutrient(nutriments, [key]) !== null)
+        const perServing = openFoodFactsNutritionAtSuffix(product, "serving");
+        const perHundredGrams = openFoodFactsNutritionAtSuffix(product, "100g");
+        const servingCount = perServing ? Object.values(perServing).filter(value => value !== null).length : 0;
+        const hundredGramCount = perHundredGrams ? Object.values(perHundredGrams).filter(value => value !== null).length : 0;
+        const suffix = hasCompleteFoodMacros(perServing)
           ? "serving"
-          : "100g";
-        let calories = readNutrient(nutriments, ["energy-kcal_" + suffix]);
-        if (calories === null) {
-          const kilojoules = readNutrient(nutriments, ["energy-kj_" + suffix]);
-          if (kilojoules !== null) calories = kilojoules / 4.184;
-        }
+          : hasCompleteFoodMacros(perHundredGrams)
+            ? "100g"
+            : servingCount >= hundredGramCount
+              ? "serving"
+              : "100g";
+        const nutrition = suffix === "serving" ? perServing : perHundredGrams;
+        if (!nutrition) return null;
         return {
-          servingSize: suffix === "serving" ? String(product.serving_size || "1 serving") : "100 g",
-          calories,
-          protein: readNutrient(nutriments, ["proteins_" + suffix]),
-          carbs: readNutrient(nutriments, ["carbohydrates_" + suffix]),
-          fat: readNutrient(nutriments, ["fat_" + suffix]),
+          ...nutrition,
+          servingSize: suffix === "serving" ? String(product?.serving_size || "1 serving") : "100 g",
           micros: micronutrientsFromOpenFoodFacts(
-            nutriments,
+            product?.nutriments,
             suffix,
             suffix === "serving" ? foodServingGrams(product) : null
           )
@@ -1400,31 +1516,69 @@
         form.elements.namedItem("calories").focus();
       }
       async function lookupBarcode(rawCode) {
-        const barcode = String(rawCode).trim();
-        if (!barcode) {
+        const rawBarcode = String(rawCode ?? "").trim();
+        const barcode = normalizeBarcode(rawBarcode);
+        if (!rawBarcode) {
           setFoodLookupStatus("The scanner did not return a barcode or QR code.", true);
           return;
         }
-        setFoodLookupStatus("Looking up barcode...");
-        const result = await findOpenFoodFactsProduct(barcode);
-        if (result.product && selectFood(result.product)) return;
-        if (result.error) {
-          console.error("Open Food Facts barcode lookup failed:", result.error);
+        const testedCodes = barcodeLookupCandidates(barcode);
+        setFoodLookupStatus(`Looking up normalized barcode ${barcode || "(no digits found)"}...`);
+        let result;
+        try {
+          result = await findOpenFoodFactsProduct(barcode);
+        } catch (error) {
+          const failure = barcodeLookupFailure(
+            "network",
+            "Network error contacting Open Food Facts",
+            null,
+            error
+          );
+          console.error("Open Food Facts barcode lookup failed:", { error, url: null, normalizedCode: barcode });
+          result = { product: null, failure, testedCodes };
         }
-        const message = result.product
-          ? "Product found, but nutrition is incomplete—enter macros or search USDA."
-          : result.error
-            ? "Barcode lookup unavailable—enter macros or search USDA."
-            : "Barcode not found—enter macros or search USDA";
-        await openBarcodeCustomEntry(barcode, result.product, message);
+        const codesTested = result.testedCodes || testedCodes;
+        const testedLabel = codesTested.length ? codesTested.join(", ") : "none";
+        if (result.product) {
+          try {
+            if (selectFood(result.product)) return;
+          } catch (error) {
+            console.error("Open Food Facts product could not be prepared for logging:", {
+              error,
+              url: result.url,
+              normalizedCode: barcode
+            });
+          }
+        }
+        const reason = result.product
+          ? "Product found, but nutrition data is incomplete in Open Food Facts"
+          : result.failure?.reason || "Not found in Open Food Facts";
+        const failureMessage = `${reason} (normalized code tested: ${testedLabel})`;
+        setFoodLookupStatus(failureMessage, true);
+        if (result.failure) {
+          console.error("Open Food Facts barcode lookup failed:", {
+            error: result.failure.error,
+            url: result.failure.url,
+            normalizedCode: barcode,
+            testedCodes: codesTested
+          });
+        }
+        await openBarcodeCustomEntry(
+          barcode || rawBarcode,
+          result.product || null,
+          failureMessage + ". Enter macros or switch to USDA search."
+        );
       }
       async function handleBarcodeDetected(decodedText) {
-        const stopped = await stopBarcodeScanner();
-        if (!stopped) {
+        try {
+          const stopped = await stopBarcodeScanner();
+          if (!stopped) {
+            return;
+          }
+          await lookupBarcode(decodedText);
+        } finally {
           isHandlingScan = false;
-          return;
         }
-        await lookupBarcode(decodedText);
       }
       async function startBarcodeScanner(preserveFacingMode) {
         if (scannerStarting || barcodeScanner) return;
@@ -1588,11 +1742,12 @@
         }
         if (isHandlingScan) return;
         isHandlingScan = true;
-        if (!await stopBarcodeScanner()) {
+        try {
+          if (!await stopBarcodeScanner()) return;
+          await lookupBarcode(barcode);
+        } finally {
           isHandlingScan = false;
-          return;
         }
-        await lookupBarcode(barcode);
       }
       function currentEntries() {
         return Array.isArray(state.logs[state.date]) ? state.logs[state.date] : [];
